@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Table Tennis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        color-scheme: light dark;
+        --bg: #dfe9f5;
+        --panel: #ffffff;
+        --ink: #14213d;
+        --muted: #5a6b85;
+        --line: #c3d2e6;
+        --accent: #1450b4;
+        --you: #d7263d;
+        --cpu: #14213d;
+        --p2: #1d6fe0;
+        --flat: #8a94a6;
+        --top: #f06414;
+        --back: #0e9fd8;
+        --left: #9b4dca;
+        --right: #e83e8c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a1120;
+          --panel: #16223c;
+          --ink: #eef3fb;
+          --muted: #9db0cc;
+          --line: #2b3d5f;
+          --accent: #5b9bff;
+          --cpu: #eef3fb;
+        }
+      }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button, select { font: inherit; min-height: 2.25rem; cursor: pointer; }
+      button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+      /* ---------- HUD ---------- */
+      header {
+        display: flex; align-items: stretch; gap: 0.5rem;
+        padding: 0.5rem 0.6rem 0.4rem;
+        max-width: 1100px; width: 100%; margin: 0 auto;
+      }
+      .score {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+        padding: 0.15rem 0.9rem 0.25rem; text-align: center; min-width: 5.2rem;
+        display: flex; flex-direction: column; justify-content: center;
+      }
+      .score .who { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; display: flex; align-items: center; justify-content: center; gap: 0.35rem; }
+      .score .num { font-size: 1.9rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+      .score.you .who { color: var(--you); }
+      .score.cpu .who { color: var(--cpu); }
+      body[data-mode="2p"] .score.cpu .who { color: var(--p2); }
+      body[data-mode="2p"] .score .who { font-size: 0.64rem; letter-spacing: 0.04em; }
+      body[data-mode="2p"] #difficulty { display: none; }
+      .serve-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #ffb703; border: 1.5px solid #b97e00; display: none; }
+      .score.serving .serve-dot { display: inline-block; }
+      .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-width: 0; text-align: center; }
+      #message { font-size: clamp(1rem, 3.4vw, 1.35rem); font-weight: 600; line-height: 1.15; }
+      #submessage { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+      .tools { display: flex; flex-direction: column; gap: 0.35rem; justify-content: center; }
+      .tools .row { display: flex; gap: 0.35rem; }
+      .icon-btn {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
+        width: 2.4rem; padding: 0; font-size: 1rem; color: var(--ink);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .icon-btn[aria-pressed="false"] { opacity: 0.45; }
+      #difficulty {
+        background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
+        color: var(--ink); font-weight: 600; font-size: 0.85rem; padding: 0 0.4rem; width: 100%;
+      }
+
+      /* ---------- Court ---------- */
+      #court-wrap { flex: 1; position: relative; min-height: 0; max-width: 1100px; width: 100%; margin: 0 auto; padding: 0 0.6rem; }
+      #court {
+        width: 100%; height: 100%; display: block; border-radius: 18px;
+        touch-action: none; cursor: none;
+        box-shadow: 0 10px 30px rgba(10, 25, 60, 0.35);
+      }
+      #incoming {
+        position: absolute; top: 0.6rem; left: 50%; transform: translateX(-50%);
+        background: rgba(8, 16, 34, 0.82); color: #fff; border-radius: 999px;
+        padding: 0.3rem 0.9rem; font-weight: 600; font-size: 0.95rem;
+        display: none; align-items: center; gap: 0.45rem; pointer-events: none;
+        border: 2px solid transparent; white-space: nowrap;
+      }
+      #incoming.show { display: inline-flex; }
+      #incoming .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #fff; }
+
+      /* ---------- Spin bars ---------- */
+      #spin-area {
+        max-width: 1100px; width: 100%; margin: 0 auto;
+        padding: 0.45rem 0.6rem 0.5rem;
+        display: flex; flex-direction: column; gap: 0.4rem;
+      }
+      .spin-row { display: flex; align-items: center; gap: 0.45rem; }
+      #spinbar-p2 { display: none; }
+      body[data-mode="2p"] #spinbar-p2 { display: flex; }
+      body[data-mode="2p"] .spin-btn { height: 2.7rem; }
+      .spin-row .label { font-weight: 700; font-size: 0.9rem; white-space: nowrap; min-width: 4.6rem; }
+      .spin-row .label small { display: block; font-weight: 500; color: var(--muted); font-size: 0.7rem; }
+      .spin-row .label.p1 { color: var(--you); }
+      .spin-row .label.p2 { color: var(--p2); }
+      #controls-help {
+        text-align: center; color: var(--muted); font-weight: 500;
+        font-size: 0.8rem; line-height: 1.35; padding: 0 0.2rem;
+      }
+      #controls-help b { color: var(--ink); }
+      .spin-btn {
+        flex: 1; border: 3px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 14px; padding: 0.3rem 0.1rem 0.35rem; height: 3.6rem;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+        transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease;
+      }
+      .spin-btn .sym { font-size: 1.35rem; line-height: 1.05; font-weight: 700; }
+      .spin-btn .nm { font-size: 0.74rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+      .spin-btn .key { font-size: 0.62rem; color: var(--muted); font-weight: 500; }
+      .spin-btn[data-spin="flat"] .sym { color: var(--flat); }
+      .spin-btn[data-spin="top"] .sym { color: var(--top); }
+      .spin-btn[data-spin="back"] .sym { color: var(--back); }
+      .spin-btn[data-spin="left"] .sym { color: var(--left); }
+      .spin-btn[data-spin="right"] .sym { color: var(--right); }
+      .spin-btn[aria-pressed="true"] { transform: translateY(-3px); }
+      .spin-btn[data-spin="flat"][aria-pressed="true"] { border-color: var(--flat); background: color-mix(in srgb, var(--flat) 16%, var(--panel)); }
+      .spin-btn[data-spin="top"][aria-pressed="true"] { border-color: var(--top); background: color-mix(in srgb, var(--top) 16%, var(--panel)); }
+      .spin-btn[data-spin="back"][aria-pressed="true"] { border-color: var(--back); background: color-mix(in srgb, var(--back) 16%, var(--panel)); }
+      .spin-btn[data-spin="left"][aria-pressed="true"] { border-color: var(--left); background: color-mix(in srgb, var(--left) 16%, var(--panel)); }
+      .spin-btn[data-spin="right"][aria-pressed="true"] { border-color: var(--right); background: color-mix(in srgb, var(--right) 16%, var(--panel)); }
+
+      /* ---------- Overlays ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 10;
+        background: rgba(6, 12, 26, 0.66);
+        display: none; align-items: center; justify-content: center; padding: 1rem;
+        padding-bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .overlay.show { display: flex; }
+      .card {
+        background: var(--panel); color: var(--ink); border-radius: 22px;
+        max-width: 30rem; width: 100%; padding: 1.4rem 1.5rem 1.5rem;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+        max-height: calc(100dvh - 2rem); overflow-y: auto;
+      }
+      .card h1 { margin: 0 0 0.3rem; font-size: 2rem; font-weight: 700; }
+      .card h1 .ball-dot { color: #ff8c1a; }
+      .card p { margin: 0.35rem 0; font-size: 1rem; line-height: 1.45; }
+      .card .how { color: var(--muted); font-weight: 500; }
+      .legend { list-style: none; margin: 0.9rem 0; padding: 0; display: grid; gap: 0.45rem; }
+      .legend li { display: flex; gap: 0.6rem; align-items: baseline; font-size: 0.95rem; }
+      .legend .sym { font-weight: 700; font-size: 1.15rem; width: 1.5rem; text-align: center; flex: none; }
+      .legend b { font-weight: 600; }
+      .big-btn {
+        width: 100%; border: none; border-radius: 16px; padding: 0.85rem;
+        background: var(--you); color: #fff; font-size: 1.25rem; font-weight: 700;
+        margin-top: 0.6rem; min-height: 3.4rem;
+      }
+      .big-btn:active { transform: scale(0.98); }
+      .big-btn.mode2 { background: var(--p2); }
+      .controls-box {
+        background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+        border: 2px solid var(--line); border-radius: 14px;
+        padding: 0.65rem 0.85rem; margin: 0.8rem 0 0.2rem; font-size: 0.95rem; line-height: 1.5;
+      }
+      .controls-box p { margin: 0.2rem 0; font-size: 0.95rem; }
+      .controls-box .p1-name { color: var(--you); font-weight: 700; }
+      .controls-box .p2-name { color: var(--p2); font-weight: 700; }
+      kbd {
+        background: var(--panel); border: 1.5px solid var(--line); border-bottom-width: 3px;
+        border-radius: 6px; padding: 0 0.32rem; font-family: inherit; font-weight: 700; font-size: 0.85em;
+      }
+      .ghost-btn {
+        width: 100%; border: 2px solid var(--line); border-radius: 16px; padding: 0.7rem;
+        background: transparent; color: var(--ink); font-size: 1.05rem; font-weight: 600; margin-top: 0.5rem;
+      }
+      @media (max-width: 560px) {
+        .card { padding: 1rem 1.1rem 1.1rem; }
+        .card h1 { font-size: 1.6rem; }
+        .card p { font-size: 0.92rem; }
+        .legend { display: none; } /* spin names are on the buttons; keep mode picker reachable */
+        .controls-box { font-size: 0.88rem; padding: 0.5rem 0.7rem; }
+        .controls-box p { font-size: 0.88rem; }
+        .big-btn { padding: 0.7rem; font-size: 1.12rem; min-height: 3rem; }
+        .score { min-width: 4.1rem; padding: 0.1rem 0.5rem 0.2rem; }
+        .score .num { font-size: 1.55rem; }
+        .spin-row .label { display: none; }
+        #controls-help { font-size: 0.72rem; }
+        .spin-btn .key { display: none; }
+        .spin-btn { height: 3.3rem; }
+        header { gap: 0.35rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .spin-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body data-mode="cpu">
+    <header>
+      <div class="score you" id="score-you">
+        <span class="who"><span id="who-you">YOU</span> <span class="serve-dot" title="Serving"></span></span>
+        <span class="num" id="num-you">0</span>
+      </div>
+      <div class="mid">
+        <div id="message" aria-live="polite">Table Tennis</div>
+        <div id="submessage">First to 11, win by 2</div>
+      </div>
+      <div class="score cpu" id="score-cpu">
+        <span class="who"><span id="who-cpu">CPU</span> <span class="serve-dot" title="Serving"></span></span>
+        <span class="num" id="num-cpu">0</span>
+      </div>
+      <div class="tools">
+        <div class="row">
+          <button class="icon-btn" id="btn-pause" aria-label="Pause game" title="Pause (P)">❚❚</button>
+          <button class="icon-btn" id="btn-sound" aria-label="Sound on or off" aria-pressed="true" title="Sound">♪</button>
+          <button class="icon-btn" id="btn-restart" aria-label="Restart match" title="Restart match">↺</button>
+        </div>
+        <select id="difficulty" aria-label="CPU difficulty">
+          <option value="easy">Easy CPU</option>
+          <option value="normal" selected>Normal CPU</option>
+          <option value="hard">Hard CPU</option>
+        </select>
+      </div>
+    </header>
+
+    <div id="court-wrap">
+      <canvas id="court" aria-label="Table tennis court. Player 1 moves the red paddle with the mouse, Player 2 moves the blue paddle with W A S D in two-player mode. Flick your racket while hitting to spin the ball."></canvas>
+      <div id="incoming"><span class="dot"></span><span id="incoming-text"></span></div>
+    </div>
+
+    <div id="spin-area">
+      <div class="spin-row" id="spinbar" role="group" aria-label="Player 1 spin">
+        <div class="label p1"><span id="spin-label-p1">Your spin</span><small>flick racket, or pick</small></div>
+        <button class="spin-btn" data-player="1" data-spin="flat" aria-pressed="true"><span class="sym">—</span><span class="nm">Flat</span><span class="key">key 1</span></button>
+        <button class="spin-btn" data-player="1" data-spin="top" aria-pressed="false"><span class="sym">↻</span><span class="nm">Topspin</span><span class="key">key 2</span></button>
+        <button class="spin-btn" data-player="1" data-spin="back" aria-pressed="false"><span class="sym">↺</span><span class="nm">Backspin</span><span class="key">key 3</span></button>
+        <button class="spin-btn" data-player="1" data-spin="left" aria-pressed="false"><span class="sym">◀</span><span class="nm">Curve left</span><span class="key">key 4</span></button>
+        <button class="spin-btn" data-player="1" data-spin="right" aria-pressed="false"><span class="sym">▶</span><span class="nm">Curve right</span><span class="key">key 5</span></button>
+      </div>
+      <div class="spin-row" id="spinbar-p2" role="group" aria-label="Player 2 spin">
+        <div class="label p2">P2 spin<small>flick racket, or pick</small></div>
+        <button class="spin-btn" data-player="2" data-spin="flat" aria-pressed="true"><span class="sym">—</span><span class="nm">Flat</span><span class="key">key Z</span></button>
+        <button class="spin-btn" data-player="2" data-spin="top" aria-pressed="false"><span class="sym">↻</span><span class="nm">Topspin</span><span class="key">key X</span></button>
+        <button class="spin-btn" data-player="2" data-spin="back" aria-pressed="false"><span class="sym">↺</span><span class="nm">Backspin</span><span class="key">key C</span></button>
+        <button class="spin-btn" data-player="2" data-spin="left" aria-pressed="false"><span class="sym">◀</span><span class="nm">Curve left</span><span class="key">key V</span></button>
+        <button class="spin-btn" data-player="2" data-spin="right" aria-pressed="false"><span class="sym">▶</span><span class="nm">Curve right</span><span class="key">key B</span></button>
+      </div>
+      <div id="controls-help"></div>
+    </div>
+
+    <div class="overlay show" id="overlay-start">
+      <div class="card">
+        <h1>Table Tennis <span class="ball-dot">●</span></h1>
+        <p class="how">Hit the ball back over the net — first to <b>11 points</b> (win by 2) wins. The ring shows where the ball is heading.</p>
+        <p class="how"><b>Spin comes from your racket!</b> Flick it while you hit: <b>↑ up</b> = topspin, <b>↓ down</b> = backspin, <b>← / → sideways</b> = curve, hold still = flat. Or pick a spin button / key and it will be used on your next hit.</p>
+        <ul class="legend">
+          <li><span class="sym" style="color:var(--top)">↻</span><span><b>Topspin</b> — dives down fast and kicks forward off the bounce. Hard to return!</span></li>
+          <li><span class="sym" style="color:var(--back)">↺</span><span><b>Backspin</b> — floats through the air and bounces slow and high.</span></li>
+          <li><span class="sym" style="color:var(--left)">◀</span><span><b>Curve left / right</b> — bends sideways in the air and kicks sideways off the bounce.</span></li>
+          <li><span class="sym" style="color:var(--flat)">—</span><span><b>Flat</b> — straight and simple.</span></li>
+        </ul>
+        <div class="controls-box">
+          <p><span class="p1-name">Player 1 (red, near)</span> — move with the <b>mouse</b> (or finger). Spin keys <kbd>1</kbd>–<kbd>5</kbd>. Serve: <b>click</b> the court or <kbd>Space</kbd>.</p>
+          <p><span class="p2-name">Player 2 (blue, far)</span> — move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Spin keys <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>B</kbd>. Serve: <kbd>Enter</kbd> or <kbd>F</kbd>.</p>
+        </div>
+        <button class="big-btn" id="btn-play-1p">▶&nbsp; 1 Player vs CPU</button>
+        <button class="big-btn mode2" id="btn-play-2p">👥&nbsp; 2 Players — same keyboard</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay-pause">
+      <div class="card">
+        <h1>Paused</h1>
+        <p class="how" id="pause-score"></p>
+        <button class="big-btn" id="btn-resume">Keep playing</button>
+        <button class="ghost-btn" id="btn-pause-restart">Restart match</button>
+        <button class="ghost-btn" id="btn-pause-menu">Change mode</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay-end">
+      <div class="card">
+        <h1 id="end-title">You win!</h1>
+        <p id="end-score"></p>
+        <p class="how" id="end-detail"></p>
+        <button class="big-btn" id="btn-again">Play again</button>
+        <button class="ghost-btn" id="btn-end-menu">Change mode</button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ================= Constants ================= */
+        var TABLE_W = 0.7625;      // half width (m)
+        var TABLE_L = 1.37;        // half length (m)
+        var NET_H = 0.1525;
+        var PLAYER_Z = 1.85, CPU_Z = -1.85;
+        var GRAV = 7.5;
+        var CAM_Y = 1.15, CAM_Z = 4.4;
+        var BALL_R = 0.034;
+
+        var SPINS = {
+          flat:  { name: "Flat",        sym: "—", color: "#cfd6e4", ax: 0,    ay: 0,    T: 0.72, depth: 0.95, e: 0.88, vzf: 0.96, vxk: 0,    back: 0 },
+          top:   { name: "Topspin",     sym: "↻", color: "#ff7a29", ax: 0,    ay: -3.4, T: 0.58, depth: 1.00, e: 0.82, vzf: 1.18, vxk: 0,    back: 0 },
+          back:  { name: "Backspin",    sym: "↺", color: "#29c7ff", ax: 0,    ay: 2.7,  T: 0.95, depth: 0.78, e: 0.92, vzf: 0.68, vxk: 0,    back: 0.10 },
+          left:  { name: "Curve left",  sym: "◀", color: "#c86bff", ax: -2.0, ay: 0,    T: 0.80, depth: 0.92, e: 0.86, vzf: 0.95, vxk: -0.45, back: 0 },
+          right: { name: "Curve right", sym: "▶", color: "#ff4fa3", ax: 2.0,  ay: 0,    T: 0.80, depth: 0.92, e: 0.86, vzf: 0.95, vxk: 0.45,  back: 0 }
+        };
+        var SPIN_KEYS = ["flat", "top", "back", "left", "right"];
+        var P2_SPIN_KEYS = { z: "flat", x: "top", c: "back", v: "left", b: "right" };
+        var PADDLE_X = 0.95; // sideways reach — kept inside the bigger play area
+
+        var DIFF = {
+          easy:   { speed: 1.15, err: 0.36, aim: 0.45, spins: [["flat", 5], ["back", 3], ["top", 1], ["left", 1], ["right", 1]] },
+          normal: { speed: 1.8,  err: 0.23, aim: 0.8,  spins: [["flat", 3], ["back", 2], ["top", 3], ["left", 2], ["right", 2]] },
+          hard:   { speed: 2.7,  err: 0.12, aim: 1.15, spins: [["flat", 1], ["back", 2], ["top", 4], ["left", 2], ["right", 2]] }
+        };
+
+        /* ================= DOM ================= */
+        var canvas = document.getElementById("court");
+        var ctx = canvas.getContext("2d");
+        var msgEl = document.getElementById("message");
+        var subEl = document.getElementById("submessage");
+        var numYou = document.getElementById("num-you");
+        var numCpu = document.getElementById("num-cpu");
+        var scoreYou = document.getElementById("score-you");
+        var scoreCpu = document.getElementById("score-cpu");
+        var incomingEl = document.getElementById("incoming");
+        var incomingText = document.getElementById("incoming-text");
+        var diffSel = document.getElementById("difficulty");
+        var whoYou = document.getElementById("who-you");
+        var whoCpu = document.getElementById("who-cpu");
+        var helpEl = document.getElementById("controls-help");
+        var spinLabelP1 = document.getElementById("spin-label-p1");
+
+        /* ================= State ================= */
+        var phase = "menu"; // menu | serve | rally | point | over
+        var paused = false;
+        var score = { you: 0, cpu: 0 };
+        var server = "you";
+        var servesLeft = 2;
+        var rally = 0, bestRally = 0;
+        var mode = "cpu"; // "cpu" (1 player) | "2p" (two humans, same keyboard)
+        var mySpin = "flat", p2Spin = "flat";
+        // A spin picked with a button/key overrides the racket flick for the next hit only.
+        var spinOverride = { you: false, cpu: false };
+        var difficulty = "normal";
+
+        var ball = { x: 0, y: 0.35, z: PLAYER_Z, vx: 0, vy: 0, vz: 0, spin: "flat", angle: 0 };
+        var lastHitter = null;      // 'you' | 'cpu'
+        var bouncedTarget = false;  // ball bounced on receiver's side
+        var deadBall = false;       // point decided, ball just falling
+        var serveTimer = 0, pointTimer = 0;
+        var trail = [];
+        var floaters = [];          // {x,y,z,text,color,t}
+        var rings = [];             // bounce rings {x,z,t,color}
+
+        var paddle = { x: 0, y: 0.38 };       // player 1, world x/y at PLAYER_Z
+        var cpuPaddle = { x: 0, y: 0.38 };    // CPU, or player 2 in 2-player mode
+        var cpuErr = { x: 0, y: 0 };
+        // Racket speed, tracked every frame — its direction at contact makes the spin.
+        var paddleVel = { x: 0, y: 0 }, farVel = { x: 0, y: 0 };
+        var prevPaddle = { x: 0, y: 0.38 }, prevFar = { x: 0, y: 0.38 };
+        var keys = {};
+        var pointerSeen = false;
+
+        function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+        function rand(a, b) { return a + Math.random() * (b - a); }
+        function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
+        function is2P() { return mode === "2p"; }
+        function other(who) { return who === "you" ? "cpu" : "you"; }
+        function nameOf(who) {
+          if (is2P()) return who === "you" ? "Player 1" : "Player 2";
+          return who === "you" ? "You" : "CPU";
+        }
+        function setMode(m) {
+          mode = m;
+          document.body.setAttribute("data-mode", m);
+          whoYou.textContent = is2P() ? "PLAYER 1" : "YOU";
+          whoCpu.textContent = is2P() ? "PLAYER 2" : "CPU";
+          spinLabelP1.textContent = is2P() ? "P1 spin" : "Your spin";
+          helpEl.innerHTML = is2P()
+            ? "<b>Player 1</b> mouse + keys 1–5, serve Click/Space &nbsp;·&nbsp; <b>Player 2</b> WASD + keys Z X C V B, serve Enter/F<br>" +
+              "Flick your racket while hitting: ↑ topspin · ↓ backspin · ←/→ curve · still = flat"
+            : "<b>Move</b> mouse/finger or arrow keys &nbsp;·&nbsp; serve: click or Space<br>" +
+              "Flick your racket while hitting: ↑ topspin · ↓ backspin · ←/→ curve · still = flat (buttons/1–5 pick a spin instead)";
+          resize();
+        }
+        // Spin for a human hit: a picked spin (button/key) wins once; otherwise the
+        // racket's movement at contact decides — up topspin, down backspin,
+        // sideways curve, barely moving flat.
+        function resolveSpin(who) {
+          if (spinOverride[who]) {
+            spinOverride[who] = false;
+            return { spin: who === "you" ? mySpin : p2Spin, how: "picked" };
+          }
+          var v = who === "you" ? paddleVel : farVel;
+          var ax = Math.abs(v.x), ay = Math.abs(v.y);
+          if (Math.max(ax, ay) < 0.65) return { spin: "flat", how: "still" };
+          if (ay >= ax) return v.y > 0 ? { spin: "top", how: "↑" } : { spin: "back", how: "↓" };
+          return v.x < 0 ? { spin: "left", how: "←" } : { spin: "right", how: "→" };
+        }
+        function spinLabel(res) {
+          var s = SPINS[res.spin];
+          return s.sym + " " + s.name + (res.how === "picked" ? " (picked)" : res.how === "still" ? "" : " " + res.how);
+        }
+
+        /* ================= Sound ================= */
+        var audio = null, soundOn = true;
+        function ensureAudio() {
+          if (!audio) {
+            try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
+          }
+          if (audio && audio.state === "suspended") audio.resume();
+        }
+        function tone(freq, dur, type, vol, slideTo) {
+          if (!soundOn || !audio) return;
+          var t = audio.currentTime;
+          var o = audio.createOscillator(), g = audio.createGain();
+          o.type = type || "sine";
+          o.frequency.setValueAtTime(freq, t);
+          if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+          g.gain.setValueAtTime(vol || 0.15, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(audio.destination);
+          o.start(t); o.stop(t + dur + 0.02);
+        }
+        function sfx(name) {
+          if (name === "hit") tone(520, 0.07, "triangle", 0.22, 240);
+          else if (name === "cpuHit") tone(420, 0.07, "triangle", 0.16, 200);
+          else if (name === "bounce") tone(190, 0.05, "sine", 0.14, 120);
+          else if (name === "net") tone(110, 0.16, "sawtooth", 0.08, 70);
+          else if (name === "point") { tone(660, 0.12, "sine", 0.18); setTimeout(function () { tone(880, 0.16, "sine", 0.18); }, 110); }
+          else if (name === "lose") tone(330, 0.25, "sine", 0.16, 196);
+          else if (name === "spin") tone(740, 0.05, "sine", 0.07);
+        }
+
+        /* ================= Physics ================= */
+        function stepBall(b, spin, dt) {
+          var s = SPINS[spin];
+          b.vx += s.ax * dt;
+          b.vy += (-GRAV + s.ay) * dt;
+          var drag = 1 - 0.06 * dt;
+          b.vx *= drag; b.vz *= drag;
+          b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+        }
+        // Solve a launch velocity that lands the ball on (tx, tz) after time T,
+        // with the spin curving the flight. Iterative shooting method.
+        function solveShot(x0, y0, z0, tx, tz, spin, T) {
+          var s = SPINS[spin];
+          var v = { x: (tx - x0) / T, y: (0 - y0) / T + 0.5 * (GRAV - s.ay) * T, z: (tz - z0) / T };
+          var dt = 1 / 480, i, t, b;
+          for (i = 0; i < 8; i++) {
+            b = { x: x0, y: y0, z: z0, vx: v.x, vy: v.y, vz: v.z };
+            for (t = 0; t < T; t += dt) stepBall(b, spin, dt);
+            v.x += (tx - b.x) / T;
+            v.y += (0 - b.y) / T;
+            v.z += (tz - b.z) / T;
+          }
+          return v;
+        }
+        function launch(fromX, fromY, fromZ, tx, tz, spin, T) {
+          var v = solveShot(fromX, fromY, fromZ, tx, tz, spin, T);
+          ball.x = fromX; ball.y = fromY; ball.z = fromZ;
+          ball.vx = v.x; ball.vy = v.y; ball.vz = v.z;
+          ball.spin = spin;
+          bouncedTarget = false;
+          deadBall = false;
+          trail.length = 0;
+        }
+        // Predict where the ball crosses a z-plane (with table bounce), or null.
+        function predictPlane(planeZ) {
+          var b = { x: ball.x, y: ball.y, z: ball.z, vx: ball.vx, vy: ball.vy, vz: ball.vz };
+          var s = SPINS[ball.spin], dt = 1 / 240, t;
+          for (t = 0; t < 2.5; t += dt) {
+            var pz = b.z, py = b.y;
+            stepBall(b, ball.spin, dt);
+            if (py > 0 && b.y <= 0 && b.vy < 0 && Math.abs(b.z) <= TABLE_L && Math.abs(b.x) <= TABLE_W) {
+              b.y = 0;
+              b.vy = -b.vy * s.e;
+              b.vz = b.vz * s.vzf - Math.sign(b.vz) * s.back;
+              b.vx += s.vxk;
+            }
+            if ((pz - planeZ) * (b.z - planeZ) <= 0 && pz !== b.z && Math.sign(b.vz) === Math.sign(planeZ - pz || b.vz)) {
+              if (Math.abs(b.z - planeZ) < 0.05) return { x: b.x, y: b.y, t: t };
+            }
+            if (b.y < -0.7) return null;
+          }
+          return null;
+        }
+
+        /* ================= Game flow ================= */
+        function setMessage(m, sub) {
+          msgEl.textContent = m;
+          if (sub !== undefined) subEl.textContent = sub;
+        }
+        function updateScoreboard() {
+          numYou.textContent = score.you;
+          numCpu.textContent = score.cpu;
+          scoreYou.classList.toggle("serving", server === "you" && phase !== "over");
+          scoreCpu.classList.toggle("serving", server === "cpu" && phase !== "over");
+        }
+        function rallyText() {
+          return "Rally " + rally + (bestRally > 2 ? "  ·  Best " + bestRally : "");
+        }
+        function showIncoming() {
+          if (phase === "rally" && lastHitter && !deadBall) {
+            var s = SPINS[ball.spin];
+            incomingText.textContent = nameOf(lastHitter) + " spin: " + s.sym + " " + s.name;
+            incomingEl.style.borderColor = s.color;
+            incomingEl.querySelector(".dot").style.background = s.color;
+            incomingEl.classList.add("show");
+          } else {
+            incomingEl.classList.remove("show");
+          }
+        }
+
+        function startMatch() {
+          score = { you: 0, cpu: 0 };
+          paddle.x = 0; paddle.y = 0.38;
+          cpuPaddle.x = 0; cpuPaddle.y = 0.38;
+          spinOverride.you = spinOverride.cpu = false;
+          server = Math.random() < 0.5 ? "you" : "cpu";
+          servesLeft = 2;
+          rally = 0; bestRally = 0;
+          setupServe();
+        }
+        function setupServe() {
+          phase = "serve";
+          rally = 0;
+          lastHitter = null;
+          deadBall = false;
+          trail.length = 0;
+          if (!is2P()) { cpuPaddle.x = 0; cpuPaddle.y = 0.38; }
+          prevPaddle.x = paddle.x; prevPaddle.y = paddle.y;
+          prevFar.x = cpuPaddle.x; prevFar.y = cpuPaddle.y;
+          paddleVel.x = paddleVel.y = farVel.x = farVel.y = 0;
+          if (server === "you") {
+            ball.x = paddle.x; ball.y = Math.max(paddle.y, 0.2); ball.z = PLAYER_Z;
+            ball.vx = ball.vy = ball.vz = 0; ball.spin = mySpin;
+            if (is2P()) setMessage("Player 1 serve!", "Click the court or press Space — flick your racket for spin");
+            else setMessage("Your serve!", "Click the court or press Space — flick your racket for spin");
+          } else if (is2P()) {
+            ball.x = cpuPaddle.x; ball.y = Math.max(cpuPaddle.y, 0.2); ball.z = CPU_Z;
+            ball.vx = ball.vy = ball.vz = 0; ball.spin = p2Spin;
+            setMessage("Player 2 serve!", "Press Enter or F — move with WASD, flick for spin");
+          } else {
+            ball.x = cpuPaddle.x; ball.y = 0.38; ball.z = CPU_Z;
+            ball.vx = ball.vy = ball.vz = 0; ball.spin = "flat";
+            serveTimer = 1.15;
+            setMessage("CPU to serve…", "Get your paddle ready");
+          }
+          updateScoreboard();
+          showIncoming();
+        }
+        function doServe() {
+          if (phase !== "serve") return;
+          ensureAudio();
+          rally = 0;
+          if (server === "you") {
+            var res = resolveSpin("you");
+            setSpinUI(1, res.spin);
+            var s = SPINS[res.spin];
+            var tx = clamp(paddle.x * 0.8, -0.55, 0.55);
+            launch(paddle.x, Math.max(paddle.y, 0.22), PLAYER_Z, tx, -s.depth, res.spin, s.T * 1.05);
+            lastHitter = "you";
+            if (!is2P()) planCpuError();
+            sfx("hit");
+            addFloater(ball.x, ball.y + 0.15, ball.z, spinLabel(res) + " serve!", s.color);
+          } else if (is2P()) {
+            var res2 = resolveSpin("cpu");
+            setSpinUI(2, res2.spin);
+            var s2 = SPINS[res2.spin];
+            var tx2 = clamp(cpuPaddle.x * 0.8, -0.55, 0.55);
+            launch(cpuPaddle.x, Math.max(cpuPaddle.y, 0.22), CPU_Z, tx2, s2.depth, res2.spin, s2.T * 1.05);
+            lastHitter = "cpu";
+            sfx("cpuHit");
+            addFloater(ball.x, ball.y + 0.15, ball.z, spinLabel(res2) + " serve!", s2.color);
+          } else {
+            var spin = pickCpuSpin();
+            var cs = SPINS[spin];
+            var ctx2 = clamp(rand(-0.5, 0.5), -0.55, 0.55);
+            launch(cpuPaddle.x + 0.14, 0.42, CPU_Z, ctx2, cs.depth, spin, cs.T * 1.05);
+            lastHitter = "cpu";
+            sfx("cpuHit");
+          }
+          phase = "rally";
+          setMessage("", rallyText());
+          showIncoming();
+        }
+        function pickCpuSpin() {
+          var table = DIFF[difficulty].spins, total = 0, i;
+          for (i = 0; i < table.length; i++) total += table[i][1];
+          var r = Math.random() * total;
+          for (i = 0; i < table.length; i++) {
+            r -= table[i][1];
+            if (r <= 0) return table[i][0];
+          }
+          return "flat";
+        }
+        function planCpuError() {
+          var d = DIFF[difficulty];
+          var factor = ball.spin === "top" ? 1.35 : (ball.spin === "left" || ball.spin === "right") ? 1.3 : ball.spin === "back" ? 0.8 : 1;
+          cpuErr.x = gauss() * d.err * factor;
+          cpuErr.y = gauss() * d.err * 0.55 * factor;
+        }
+        function playerHit() {
+          var dx = ball.x - paddle.x, dy = ball.y - paddle.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          var res = resolveSpin("you");
+          setSpinUI(1, res.spin);
+          var s = SPINS[res.spin];
+          var quality = clamp(1 - dist / 0.38, 0, 1);
+          var tx = clamp(ball.x * 0.3 + paddle.x * 0.7, -0.58, 0.58);
+          var tz = -clamp(s.depth + (paddle.y - 0.35) * 0.3, 0.45, 1.14);
+          if (quality < 0.3) { // edge of the paddle — shaky shot, but kept in the arena
+            tx = clamp(tx + rand(-0.13, 0.13), -0.66, 0.66);
+            tz += rand(-0.1, 0.14);
+          }
+          var T = s.T * (1.08 - quality * 0.14);
+          launch(ball.x, Math.max(ball.y, 0.12), PLAYER_Z, tx, tz, res.spin, T);
+          lastHitter = "you";
+          rally++;
+          bestRally = Math.max(bestRally, rally);
+          if (!is2P()) planCpuError();
+          sfx("hit");
+          addFloater(ball.x, ball.y + 0.16, ball.z, spinLabel(res) + "!", s.color);
+          setMessage("", rallyText() + "  ·  " + nameOf("you") + ": " + spinLabel(res));
+          showIncoming();
+        }
+        function cpuHit() {
+          if (is2P()) { // Player 2's hit — spin from their WASD flick, like Player 1
+            var dx2 = ball.x - cpuPaddle.x, dy2 = ball.y - cpuPaddle.y;
+            var dist2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+            var res = resolveSpin("cpu");
+            setSpinUI(2, res.spin);
+            var s2 = SPINS[res.spin];
+            var quality = clamp(1 - dist2 / 0.36, 0, 1);
+            var tx2 = clamp(ball.x * 0.3 + cpuPaddle.x * 0.7, -0.58, 0.58);
+            var tz2 = clamp(s2.depth + (cpuPaddle.y - 0.35) * 0.3, 0.45, 1.14);
+            if (quality < 0.3) {
+              tx2 = clamp(tx2 + rand(-0.13, 0.13), -0.66, 0.66);
+              tz2 += rand(-0.1, 0.14);
+            }
+            launch(ball.x, Math.max(ball.y, 0.12), CPU_Z, tx2, tz2, res.spin, s2.T * (1.08 - quality * 0.14));
+            lastHitter = "cpu";
+            rally++;
+            bestRally = Math.max(bestRally, rally);
+            sfx("cpuHit");
+            addFloater(ball.x, ball.y + 0.16, ball.z, spinLabel(res) + "!", s2.color);
+            setMessage("", rallyText() + "  ·  Player 2: " + spinLabel(res));
+            showIncoming();
+            return;
+          }
+          var spin = pickCpuSpin();
+          var s = SPINS[spin];
+          var d = DIFF[difficulty];
+          // Aim away from the player's paddle, more so on harder levels.
+          var tx = clamp(-paddle.x * 0.7 * d.aim + rand(-0.26, 0.26), -0.58, 0.58);
+          var tz = clamp(s.depth + rand(-0.08, 0.1), 0.45, 1.14);
+          if (difficulty === "easy" && Math.random() < 0.12) tx += rand(-0.3, 0.3); // sometimes misses the table
+          launch(ball.x, Math.max(ball.y, 0.12), CPU_Z, tx, tz, spin, s.T * rand(0.98, 1.1));
+          lastHitter = "cpu";
+          rally++;
+          bestRally = Math.max(bestRally, rally);
+          sfx("cpuHit");
+          addFloater(ball.x, ball.y + 0.16, ball.z, s.sym + " " + s.name, s.color);
+          setMessage("", rallyText());
+          showIncoming();
+        }
+        function awardPoint(winner, reason) {
+          if (phase !== "rally" || deadBall) return;
+          deadBall = true;
+          phase = "point";
+          pointTimer = 1.5;
+          score[winner]++;
+          bestRally = Math.max(bestRally, rally);
+          if (is2P()) { setMessage("Point to " + nameOf(winner) + "! 🎉", reason); sfx("point"); }
+          else if (winner === "you") { setMessage("Point to you! 🎉", reason); sfx("point"); }
+          else { setMessage("Point to CPU", reason); sfx("lose"); }
+          showIncoming();
+          // Rotate serve: every 2 points, every 1 at deuce (both 10+).
+          servesLeft--;
+          var deuce = score.you >= 10 && score.cpu >= 10;
+          if (servesLeft <= 0) {
+            server = server === "you" ? "cpu" : "you";
+            servesLeft = deuce ? 1 : 2;
+          }
+          updateScoreboard();
+        }
+        function matchWinner() {
+          if (score.you >= 11 && score.you - score.cpu >= 2) return "you";
+          if (score.cpu >= 11 && score.cpu - score.you >= 2) return "cpu";
+          return null;
+        }
+        function endMatch(winner) {
+          phase = "over";
+          updateScoreboard();
+          showIncoming();
+          document.getElementById("end-title").textContent = is2P()
+            ? "🏆 " + nameOf(winner) + " wins!"
+            : winner === "you" ? "🏆 You win!" : "CPU wins";
+          document.getElementById("end-score").textContent =
+            "Final score — " + nameOf("you") + " " + score.you + " : " + score.cpu + " " + nameOf("cpu");
+          document.getElementById("end-detail").textContent =
+            (is2P() ? "Great match, both of you! " : winner === "you" ? "Champion! " : "Good game — spin it back next time. ") +
+            "Longest rally: " + bestRally + " hits.";
+          document.getElementById("overlay-end").classList.add("show");
+        }
+        function addFloater(x, y, z, text, color) {
+          floaters.push({ x: x, y: y, z: z, text: text, color: color, t: 0 });
+          if (floaters.length > 4) floaters.shift();
+        }
+
+        /* ================= Update ================= */
+        function trackVel(pad, prev, vel, dt) {
+          if (dt <= 0) return;
+          var ix = clamp((pad.x - prev.x) / dt, -7, 7);
+          var iy = clamp((pad.y - prev.y) / dt, -7, 7);
+          var a = Math.min(1, dt * 20); // smooth, but a stopped racket reads "still" fast
+          vel.x += (ix - vel.x) * a;
+          vel.y += (iy - vel.y) * a;
+          prev.x = pad.x; prev.y = pad.y;
+        }
+        function update(dt) {
+          // Keyboard paddle movement. In 2-player mode WASD is Player 2's;
+          // Player 1 keeps the mouse (arrows work too). Solo, both move Player 1.
+          var kx = (keys.ArrowRight || (!is2P() && keys.d) ? 1 : 0) - (keys.ArrowLeft || (!is2P() && keys.a) ? 1 : 0);
+          var ky = (keys.ArrowUp || (!is2P() && keys.w) ? 1 : 0) - (keys.ArrowDown || (!is2P() && keys.s) ? 1 : 0);
+          if (kx || ky) {
+            paddle.x = clamp(paddle.x + kx * 2.2 * dt, -PADDLE_X, PADDLE_X);
+            paddle.y = clamp(paddle.y + ky * 1.6 * dt, -0.05, 0.95);
+            pointerSeen = true;
+          }
+          if (is2P()) {
+            var fx = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+            var fy = (keys.w ? 1 : 0) - (keys.s ? 1 : 0);
+            if (fx || fy) {
+              cpuPaddle.x = clamp(cpuPaddle.x + fx * 2.4 * dt, -PADDLE_X, PADDLE_X);
+              cpuPaddle.y = clamp(cpuPaddle.y + fy * 1.8 * dt, -0.05, 0.95);
+            }
+          }
+          trackVel(paddle, prevPaddle, paddleVel, dt);
+          trackVel(cpuPaddle, prevFar, farVel, dt);
+
+          if (phase === "serve") {
+            if (server === "you") {
+              ball.x = paddle.x; ball.y = Math.max(paddle.y, 0.2); ball.z = PLAYER_Z;
+              ball.spin = mySpin;
+            } else if (is2P()) {
+              ball.x = cpuPaddle.x; ball.y = Math.max(cpuPaddle.y, 0.2); ball.z = CPU_Z;
+              ball.spin = p2Spin;
+            } else {
+              serveTimer -= dt;
+              ball.x = cpuPaddle.x + 0.14; ball.y = 0.42 + Math.sin(serveTimer * 9) * 0.03; ball.z = CPU_Z;
+              if (serveTimer <= 0) doServe();
+            }
+            return;
+          }
+          if (phase === "menu" || phase === "over") return;
+
+          if (phase === "point") {
+            pointTimer -= dt;
+            stepBall(ball, ball.spin, dt);
+            // Dead ball stays in the arena: it slows, drifts back over the
+            // table, and settles there instead of flying off-screen.
+            var damp = Math.max(0, 1 - 3.4 * dt);
+            ball.vx = ball.vx * damp - ball.x * 1.6 * dt;
+            ball.vz = ball.vz * damp - ball.z * 1.6 * dt;
+            ball.x = clamp(ball.x, -0.92, 0.92);
+            ball.z = clamp(ball.z, -1.98, 1.98);
+            var floorY = ball.z > 0.6 || (Math.abs(ball.z) <= 1.75 && Math.abs(ball.x) <= 0.95) ? 0 : -0.4;
+            if (ball.y < floorY) {
+              ball.y = floorY;
+              ball.vy = Math.abs(ball.vy) * 0.42;
+              if (ball.vy < 0.35) ball.vy = 0;
+            }
+            if (pointTimer <= 0) {
+              var w = matchWinner();
+              if (w) endMatch(w); else setupServe();
+            }
+            updateFx(dt);
+            return;
+          }
+
+          // --- Rally physics, sub-stepped so fast balls don't tunnel ---
+          var steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+          var sdt = dt / steps;
+          for (var i = 0; i < steps; i++) {
+            if (phase !== "rally") break;
+            var px = ball.x, py = ball.y, pz = ball.z;
+            stepBall(ball, ball.spin, sdt);
+            var s = SPINS[ball.spin];
+
+            // Net collision
+            if (!deadBall && pz !== 0 && Math.sign(pz) !== Math.sign(ball.z) &&
+                Math.abs(ball.x) <= TABLE_W + 0.08 && ball.y < NET_H + BALL_R && py < NET_H + 0.06) {
+              ball.z = Math.sign(pz) * 0.012;
+              ball.vz = -ball.vz * 0.12;
+              ball.vx *= 0.4;
+              sfx("net");
+              awardPoint(other(lastHitter),
+                is2P() ? nameOf(lastHitter) + " hit the net!" : lastHitter === "you" ? "Into the net!" : "CPU hit the net!");
+              break;
+            }
+
+            // Table bounce
+            if (py > 0 && ball.y <= 0 && ball.vy < 0 &&
+                Math.abs(ball.z) <= TABLE_L && Math.abs(ball.x) <= TABLE_W) {
+              ball.y = 0;
+              var onPlayerSide = ball.z > 0;
+              var receiverSide = lastHitter === "you" ? !onPlayerSide : onPlayerSide;
+              rings.push({ x: ball.x, z: ball.z, t: 0, color: s.color });
+              sfx("bounce");
+              if (!deadBall) {
+                if (receiverSide && bouncedTarget) {
+                  awardPoint(lastHitter, is2P()
+                    ? "Two bounces on " + nameOf(other(lastHitter)) + "'s side — too good!"
+                    : lastHitter === "you" ? "Two bounces — too good!" : "It bounced twice on your side");
+                } else if (receiverSide) {
+                  bouncedTarget = true;
+                } else if (!bouncedTarget) {
+                  // Bounced on the hitter's own side first — fault once it drops.
+                  awardPoint(other(lastHitter), is2P()
+                    ? nameOf(lastHitter) + " bounced it on their own side first"
+                    : lastHitter === "you" ? "It bounced on your side first" : "CPU bounced it on its own side");
+                }
+              }
+              ball.vy = -ball.vy * s.e;
+              ball.vz = ball.vz * s.vzf - Math.sign(ball.vz) * s.back;
+              ball.vx += s.vxk;
+              if (phase !== "rally") break;
+            }
+
+            // Player contact window: flicking the racket through the ball connects,
+            // not just meeting it at one exact plane.
+            if (!deadBall && lastHitter === "cpu" && ball.vz > 0 &&
+                ball.z >= PLAYER_Z - 0.32 && ball.z <= PLAYER_Z + 0.32) {
+              var pdx = ball.x - paddle.x, pdy = ball.y - paddle.y;
+              if (Math.sqrt(pdx * pdx + pdy * pdy) <= 0.38 && ball.y > -0.1) {
+                playerHit();
+                break;
+              }
+            }
+            // Far contact: same window for Player 2; the CPU meets it at its plane.
+            if (!deadBall && lastHitter === "you" && ball.vz < 0 &&
+                (is2P()
+                  ? ball.z <= CPU_Z + 0.32 && ball.z >= CPU_Z - 0.32
+                  : pz > CPU_Z && ball.z <= CPU_Z)) {
+              var cdx = ball.x - cpuPaddle.x, cdy = ball.y - cpuPaddle.y;
+              if (Math.sqrt(cdx * cdx + cdy * cdy) <= (is2P() ? 0.36 : 0.30) && ball.y > -0.1) {
+                cpuHit();
+                break;
+              }
+            }
+
+            // Ball gone past a player / off the table / on the floor
+            if (!deadBall) {
+              if (ball.z > PLAYER_Z + 0.34 || ball.z < CPU_Z - 0.34 || ball.y < -0.72 || Math.abs(ball.x) > 1.35) {
+                if (bouncedTarget) {
+                  awardPoint(lastHitter, is2P()
+                    ? "Past " + nameOf(other(lastHitter)) + "'s paddle!"
+                    : lastHitter === "you" ? "Past the CPU!" : "Past your paddle!");
+                } else {
+                  awardPoint(other(lastHitter), is2P()
+                    ? nameOf(lastHitter) + " hit it off the table!"
+                    : lastHitter === "you" ? "Off the table!" : "CPU hit it long — good leave!");
+                }
+                break;
+              }
+            }
+          }
+
+          // Ball spin visual rotation
+          var spinRate = ball.spin === "top" ? 14 : ball.spin === "back" ? -11 :
+            (ball.spin === "left" || ball.spin === "right") ? 9 : 3;
+          ball.angle += spinRate * dt;
+
+          // Trail
+          trail.push({ x: ball.x, y: ball.y, z: ball.z });
+          if (trail.length > 20) trail.shift();
+
+          if (!is2P()) updateCpu(dt);
+          updateFx(dt);
+        }
+
+        function updateCpu(dt) {
+          var d = DIFF[difficulty];
+          var tx = 0, ty = 0.38, speed = d.speed * 0.55;
+          if (phase === "rally" && lastHitter === "you" && !deadBall && ball.vz < 0) {
+            var pred = predictPlane(CPU_Z);
+            if (pred) {
+              tx = clamp(pred.x + cpuErr.x, -PADDLE_X, PADDLE_X);
+              ty = clamp(pred.y + cpuErr.y, 0.02, 0.9);
+              speed = d.speed;
+            }
+          }
+          var dx = tx - cpuPaddle.x, dy = ty - cpuPaddle.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          var move = speed * dt;
+          if (dist > 0.001) {
+            var f = Math.min(1, move / dist);
+            cpuPaddle.x += dx * f;
+            cpuPaddle.y += dy * f;
+          }
+        }
+        function updateFx(dt) {
+          for (var i = floaters.length - 1; i >= 0; i--) {
+            floaters[i].t += dt;
+            floaters[i].y += dt * 0.25;
+            if (floaters[i].t > 1.1) floaters.splice(i, 1);
+          }
+          for (var j = rings.length - 1; j >= 0; j--) {
+            rings[j].t += dt;
+            if (rings[j].t > 0.45) rings.splice(j, 1);
+          }
+        }
+
+        /* ================= Rendering ================= */
+        var W = 0, H = 0, DPR = 1;
+        function resize() {
+          var r = canvas.getBoundingClientRect();
+          DPR = Math.min(window.devicePixelRatio || 1, 2);
+          W = Math.max(280, r.width); H = Math.max(240, r.height);
+          canvas.width = Math.round(W * DPR);
+          canvas.height = Math.round(H * DPR);
+        }
+        window.addEventListener("resize", resize);
+
+        function view() {
+          // Pulled-back camera: a big arena around the table, so wide shots,
+          // both paddles, and the ball stay on screen through the whole point.
+          var portrait = W / H < 0.85;
+          var scale = portrait ? W * 1.34 : Math.min(H * 2.0, W * 1.24);
+          var nearEdge = portrait ? 0.76 : 0.72;
+          return {
+            scale: scale,
+            cx: W / 2,
+            cy: H * nearEdge - (CAM_Y * scale) / (CAM_Z - TABLE_L)
+          };
+        }
+        function proj(x, y, z) {
+          var v = view();
+          var s = v.scale / (CAM_Z - z);
+          return { x: v.cx + x * s, y: v.cy - (y - CAM_Y) * s, s: s };
+        }
+        function poly(points, fill) {
+          ctx.beginPath();
+          ctx.moveTo(points[0].x, points[0].y);
+          for (var i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        function line(a, b, color, width) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = color; ctx.lineWidth = width;
+          ctx.stroke();
+        }
+
+        function drawPaddle(x, y, z, faceColor, edgeColor, tilt) {
+          var p = proj(x, y, z);
+          var r = 0.135 * p.s;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(tilt);
+          // handle
+          ctx.fillStyle = "#c98d54";
+          var hw = r * 0.34, hh = r * 0.95;
+          ctx.beginPath();
+          ctx.roundRect(-hw / 2, r * 0.55, hw, hh, hw * 0.4);
+          ctx.fill();
+          // blade
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.88, r * 1.02, 0, 0, Math.PI * 2);
+          ctx.fillStyle = edgeColor;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.80, r * 0.94, 0, 0, Math.PI * 2);
+          ctx.fillStyle = faceColor;
+          ctx.fill();
+          // sheen
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.28, -r * 0.35, r * 0.34, r * 0.5, -0.5, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.14)";
+          ctx.fill();
+          ctx.restore();
+          return p;
+        }
+
+        function drawBall() {
+          if (ball.z > CAM_Z - 0.35) return; // behind the camera
+          var s = SPINS[ball.spin];
+          // trail
+          for (var i = 0; i < trail.length; i++) {
+            if (trail[i].z > CAM_Z - 0.35) continue;
+            var tp = proj(trail[i].x, trail[i].y, trail[i].z);
+            var f = i / trail.length;
+            ctx.beginPath();
+            ctx.arc(tp.x, tp.y, Math.max(1, BALL_R * tp.s * f * 0.85), 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.globalAlpha = f * 0.4;
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          var p = proj(ball.x, ball.y, ball.z);
+          var r = Math.max(3, BALL_R * p.s);
+          var grad = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.15, p.x, p.y, r);
+          grad.addColorStop(0, "#ffd9a0");
+          grad.addColorStop(0.55, "#ff8c1a");
+          grad.addColorStop(1, "#e56a00");
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          // spin stripes so the rotation is visible
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.strokeStyle = "rgba(120,45,0,0.55)";
+          ctx.lineWidth = Math.max(1, r * 0.16);
+          var off = Math.sin(ball.angle) * r;
+          if (ball.spin === "left" || ball.spin === "right") {
+            ctx.beginPath();
+            ctx.ellipse(p.x + off * 0.8, p.y, r * 0.55, r * 1.05, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y + off * 0.8, r * 1.05, r * 0.55, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+          // spin arrow badge when ball is in flight
+          if (phase === "rally" && ball.spin !== "flat") {
+            ctx.font = "700 " + Math.max(13, r * 1.15) + "px Fredoka, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillStyle = s.color;
+            ctx.strokeStyle = "rgba(8,16,34,0.75)";
+            ctx.lineWidth = 3;
+            var label = s.sym;
+            ctx.strokeText(label, p.x + r * 1.5, p.y - r * 0.9);
+            ctx.fillText(label, p.x + r * 1.5, p.y - r * 0.9);
+          }
+        }
+
+        function drawNet() {
+          var bl = proj(-TABLE_W - 0.06, 0, 0), br = proj(TABLE_W + 0.06, 0, 0);
+          var tl = proj(-TABLE_W - 0.06, NET_H, 0), tr = proj(TABLE_W + 0.06, NET_H, 0);
+          ctx.fillStyle = "rgba(10,20,40,0.45)";
+          poly([bl, br, tr, tl], "rgba(10,20,40,0.45)");
+          // mesh
+          ctx.strokeStyle = "rgba(230,238,250,0.35)";
+          ctx.lineWidth = 1;
+          var i, f;
+          for (i = 0; i <= 24; i++) {
+            f = i / 24;
+            line({ x: bl.x + (br.x - bl.x) * f, y: bl.y + (br.y - bl.y) * f },
+                 { x: tl.x + (tr.x - tl.x) * f, y: tl.y + (tr.y - tl.y) * f },
+                 "rgba(230,238,250,0.30)", 1);
+          }
+          for (i = 1; i <= 3; i++) {
+            f = i / 4;
+            line({ x: bl.x + (tl.x - bl.x) * f, y: bl.y + (tl.y - bl.y) * f },
+                 { x: br.x + (tr.x - br.x) * f, y: br.y + (tr.y - br.y) * f },
+                 "rgba(230,238,250,0.30)", 1);
+          }
+          line(tl, tr, "#ffffff", Math.max(2.5, tl.s * 0.012));
+          // posts
+          line(bl, tl, "#d7dee9", Math.max(2.5, tl.s * 0.014));
+          line(br, tr, "#d7dee9", Math.max(2.5, tr.s * 0.014));
+        }
+
+        function draw() {
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          // arena background
+          var bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, "#0d1b36");
+          bg.addColorStop(0.55, "#12294f");
+          bg.addColorStop(1, "#0a1526");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+          // spotlight glow
+          var glow = ctx.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.42, Math.max(W, H) * 0.62);
+          glow.addColorStop(0, "rgba(120,180,255,0.20)");
+          glow.addColorStop(1, "rgba(120,180,255,0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, W, H);
+          // crowd dots
+          ctx.fillStyle = "rgba(255,255,255,0.10)";
+          for (var ci = 0; ci < 90; ci++) {
+            var cxp = Math.abs(Math.sin(ci * 127.1) * 43758.5 % 1) * W;
+            var cyp = Math.abs(Math.sin(ci * 311.7) * 12543.8 % 1) * H * 0.18 + 4;
+            ctx.beginPath();
+            ctx.arc(cxp, cyp, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // floor
+          var fl = proj(-7, -0.76, -5.5), fr = proj(7, -0.76, -5.5);
+          poly([fl, fr, { x: W, y: H }, { x: 0, y: H }], "#14253c");
+          // big play-area mat around the table, with a glowing border
+          var m1 = proj(-2.15, -0.755, -3.05), m2 = proj(2.15, -0.755, -3.05);
+          var m3 = proj(2.15, -0.755, 3.05), m4 = proj(-2.15, -0.755, 3.05);
+          poly([m1, m2, m3, m4], "#1a3a63");
+          ctx.beginPath();
+          ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.lineTo(m3.x, m3.y); ctx.lineTo(m4.x, m4.y);
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(64,200,255,0.55)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          var i1 = proj(-1.55, -0.75, -2.45), i2 = proj(1.55, -0.75, -2.45);
+          var i3 = proj(1.55, -0.75, 2.45), i4 = proj(-1.55, -0.75, 2.45);
+          ctx.beginPath();
+          ctx.moveTo(i1.x, i1.y); ctx.lineTo(i2.x, i2.y); ctx.lineTo(i3.x, i3.y); ctx.lineTo(i4.x, i4.y);
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(255,255,255,0.16)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // table legs + apron
+          var legColor = "#233650";
+          [[-0.62, -1.1], [0.62, -1.1], [-0.62, 1.1], [0.62, 1.1]].forEach(function (leg) {
+            var top = proj(leg[0], -0.04, leg[1]);
+            var bot = proj(leg[0], -0.76, leg[1]);
+            line(top, bot, legColor, Math.max(3, top.s * 0.035));
+          });
+          var nbl = proj(-TABLE_W, 0, TABLE_L), nbr = proj(TABLE_W, 0, TABLE_L);
+          var nbl2 = proj(-TABLE_W, -0.055, TABLE_L), nbr2 = proj(TABLE_W, -0.055, TABLE_L);
+          poly([nbl, nbr, nbr2, nbl2], "#0d2c63");
+
+          // table top
+          var c1 = proj(-TABLE_W, 0, -TABLE_L), c2 = proj(TABLE_W, 0, -TABLE_L);
+          var c3 = proj(TABLE_W, 0, TABLE_L), c4 = proj(-TABLE_W, 0, TABLE_L);
+          var tableGrad = ctx.createLinearGradient(0, c1.y, 0, c4.y);
+          tableGrad.addColorStop(0, "#1a56c4");
+          tableGrad.addColorStop(1, "#12479f");
+          poly([c1, c2, c3, c4], tableGrad);
+          // white lines
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = Math.max(2, c4.s * 0.014);
+          ctx.beginPath();
+          ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(c3.x, c3.y); ctx.lineTo(c4.x, c4.y);
+          ctx.closePath(); ctx.stroke();
+          line(proj(0, 0, -TABLE_L), proj(0, 0, TABLE_L), "rgba(255,255,255,0.85)", Math.max(1.5, c4.s * 0.008));
+
+          // bounce rings
+          rings.forEach(function (ring) {
+            var rp = proj(ring.x, 0.005, ring.z);
+            var rr = (0.05 + ring.t * 0.35) * rp.s;
+            ctx.beginPath();
+            ctx.ellipse(rp.x, rp.y, rr, rr * 0.32, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = ring.color;
+            ctx.globalAlpha = 1 - ring.t / 0.45;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          });
+
+          // ball shadow
+          if ((phase === "rally" || phase === "point" || phase === "serve") && ball.z < CAM_Z - 0.35) {
+            var onTable = Math.abs(ball.x) <= TABLE_W && Math.abs(ball.z) <= TABLE_L;
+            var sh = proj(ball.x, onTable ? 0.004 : -0.75, ball.z);
+            var shR = Math.abs(BALL_R * sh.s) * (1 + Math.max(0, ball.y) * 0.5);
+            ctx.beginPath();
+            ctx.ellipse(sh.x, sh.y, shR, shR * 0.34, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0,0,0," + clamp(0.42 - ball.y * 0.22, 0.1, 0.42) + ")";
+            ctx.fill();
+          }
+
+          // incoming target ring at the receiver's plane (both players in 2P)
+          if (phase === "rally" && lastHitter && !deadBall &&
+              (lastHitter === "cpu" ? ball.vz > 0 : is2P() && ball.vz < 0)) {
+            var planeZ = lastHitter === "cpu" ? PLAYER_Z : CPU_Z;
+            var pred = predictPlane(planeZ);
+            if (pred && pred.y > -0.05 && pred.y < 1.1) {
+              var rp2 = proj(pred.x, pred.y, planeZ);
+              var pulse = 1 + Math.sin(performance.now() / 140) * 0.08;
+              ctx.beginPath();
+              ctx.arc(rp2.x, rp2.y, 0.115 * rp2.s * pulse, 0, Math.PI * 2);
+              ctx.strokeStyle = planeZ === PLAYER_Z ? "rgba(255,255,255,0.75)" : "rgba(120,190,255,0.85)";
+              ctx.lineWidth = 2.5;
+              ctx.setLineDash([8, 7]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+
+          // far paddle: black for the CPU, blue for Player 2
+          if (is2P()) drawPaddle(cpuPaddle.x, cpuPaddle.y, CPU_Z, "#1d6fe0", "#0f3f80", clamp(cpuPaddle.x * -0.12, -0.15, 0.15));
+          else drawPaddle(cpuPaddle.x, cpuPaddle.y, CPU_Z, "#1b1e26", "#3a3f4d", clamp(cpuPaddle.x * -0.12, -0.15, 0.15));
+
+          // net + ball ordering by depth
+          if (ball.z < 0) { drawBall(); drawNet(); }
+          else { drawNet(); }
+
+          // player paddle (foreground)
+          drawPaddle(paddle.x, paddle.y, PLAYER_Z, "#d7263d", "#7d1222", clamp(paddle.x * 0.12, -0.15, 0.15));
+          if (ball.z >= 0) drawBall();
+
+          // floating spin labels
+          floaters.forEach(function (fl2) {
+            var fp = proj(fl2.x, fl2.y, fl2.z);
+            ctx.font = "700 " + clamp(fp.s * 0.085, 15, 30) + "px Fredoka, sans-serif";
+            ctx.textAlign = "center";
+            ctx.globalAlpha = clamp(1.15 - fl2.t, 0, 1);
+            ctx.strokeStyle = "rgba(8,16,34,0.8)";
+            ctx.lineWidth = 4;
+            ctx.strokeText(fl2.text, fp.x, fp.y);
+            ctx.fillStyle = fl2.color;
+            ctx.fillText(fl2.text, fp.x, fp.y);
+            ctx.globalAlpha = 1;
+          });
+
+          if (phase === "serve" && server === "you") {
+            var sp = proj(paddle.x, paddle.y + 0.42, PLAYER_Z);
+            ctx.font = "600 " + clamp(sp.s * 0.07, 14, 24) + "px Fredoka, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(255,255,255,0.92)";
+            ctx.fillText(is2P() ? "Player 1: click / Space to serve!" : "Tap to serve!", sp.x, sp.y);
+          }
+          if (phase === "serve" && server === "cpu" && is2P()) {
+            var sp2 = proj(cpuPaddle.x, cpuPaddle.y + 0.45, CPU_Z);
+            ctx.font = "600 " + clamp(sp2.s * 0.09, 13, 22) + "px Fredoka, sans-serif";
+            ctx.textAlign = "center";
+            ctx.strokeStyle = "rgba(8,16,34,0.8)";
+            ctx.lineWidth = 4;
+            ctx.strokeText("Player 2: Enter / F to serve!", sp2.x, sp2.y);
+            ctx.fillStyle = "#9fd0ff";
+            ctx.fillText("Player 2: Enter / F to serve!", sp2.x, sp2.y);
+          }
+        }
+
+        /* ================= Input ================= */
+        function pointerToPaddle(e) {
+          var r = canvas.getBoundingClientRect();
+          var mx = e.clientX - r.left, my = e.clientY - r.top;
+          if (e.pointerType === "touch") my -= 56; // keep paddle visible above finger
+          var v = view();
+          var s = v.scale / (CAM_Z - PLAYER_Z);
+          paddle.x = clamp((mx - v.cx) / s, -PADDLE_X, PADDLE_X);
+          paddle.y = clamp(CAM_Y - (my - v.cy) / s, -0.05, 0.95);
+          pointerSeen = true;
+        }
+        canvas.addEventListener("pointermove", pointerToPaddle);
+        canvas.addEventListener("pointerdown", function (e) {
+          ensureAudio();
+          pointerToPaddle(e);
+          if (phase === "serve" && server === "you" && !paused) doServe();
+        });
+
+        var spinBtns = Array.prototype.slice.call(document.querySelectorAll(".spin-btn"));
+        // Highlight a player's current spin (also used to show the spin a flick just made).
+        function setSpinUI(player, spin) {
+          if (player === 1) mySpin = spin; else p2Spin = spin;
+          spinBtns.forEach(function (b) {
+            if (Number(b.dataset.player) === player) {
+              b.setAttribute("aria-pressed", b.dataset.spin === spin ? "true" : "false");
+            }
+          });
+        }
+        // Picking a spin with a button/key arms it as an override for the next hit.
+        function pickSpin(player, spin) {
+          setSpinUI(player, spin);
+          spinOverride[player === 1 ? "you" : "cpu"] = true;
+          sfx("spin");
+          if (phase === "rally" || phase === "serve") {
+            setMessage("", nameOf(player === 1 ? "you" : "cpu") + " picked: " +
+              SPINS[spin].sym + " " + SPINS[spin].name + " for the next hit");
+          }
+        }
+        spinBtns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            ensureAudio();
+            pickSpin(Number(b.dataset.player), b.dataset.spin);
+            b.blur();
+          });
+        });
+
+        window.addEventListener("keydown", function (e) {
+          var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+          keys[k] = true;
+          if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.key) >= 0) e.preventDefault();
+          if ((e.key === " " || e.key === "Enter") && phase !== "menu" && phase !== "over") e.preventDefault();
+          ensureAudio();
+          if (e.repeat) return;
+          if (e.key >= "1" && e.key <= "5") pickSpin(1, SPIN_KEYS[Number(e.key) - 1]);
+          else if (is2P() && P2_SPIN_KEYS[k]) pickSpin(2, P2_SPIN_KEYS[k]);
+          else if (e.key === " " && phase === "serve" && server === "you" && !paused) doServe();
+          else if (is2P() && (e.key === "Enter" || k === "f") && phase === "serve" && server === "cpu" && !paused) doServe();
+          else if (k === "p" || e.key === "Escape") togglePause();
+        });
+        window.addEventListener("keyup", function (e) {
+          var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+          keys[k] = false;
+        });
+
+        function togglePause(force) {
+          if (phase === "menu" || phase === "over") return;
+          paused = force !== undefined ? force : !paused;
+          document.getElementById("overlay-pause").classList.toggle("show", paused);
+          document.getElementById("pause-score").textContent =
+            nameOf("you") + " " + score.you + " : " + score.cpu + " " + nameOf("cpu") +
+            (bestRally > 2 ? " · Longest rally " + bestRally : "");
+        }
+        document.getElementById("btn-pause").addEventListener("click", function () { togglePause(); });
+        document.getElementById("btn-resume").addEventListener("click", function () { togglePause(false); });
+        document.getElementById("btn-restart").addEventListener("click", function () {
+          ensureAudio(); togglePause(false);
+          document.getElementById("overlay-end").classList.remove("show");
+          document.getElementById("overlay-start").classList.remove("show");
+          startMatch();
+        });
+        document.getElementById("btn-pause-restart").addEventListener("click", function () {
+          togglePause(false); startMatch();
+        });
+        document.getElementById("btn-sound").addEventListener("click", function () {
+          soundOn = !soundOn;
+          this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          if (soundOn) { ensureAudio(); sfx("spin"); }
+        });
+        diffSel.addEventListener("change", function () { difficulty = diffSel.value; diffSel.blur(); });
+        function playMode(m, btn) {
+          ensureAudio();
+          if (btn) btn.blur();
+          setMode(m);
+          document.getElementById("overlay-start").classList.remove("show");
+          document.getElementById("overlay-end").classList.remove("show");
+          document.getElementById("overlay-pause").classList.remove("show");
+          paused = false;
+          startMatch();
+          resize();
+        }
+        document.getElementById("btn-play-1p").addEventListener("click", function () { playMode("cpu", this); });
+        document.getElementById("btn-play-2p").addEventListener("click", function () { playMode("2p", this); });
+        document.getElementById("btn-again").addEventListener("click", function () {
+          ensureAudio(); this.blur();
+          document.getElementById("overlay-end").classList.remove("show");
+          startMatch();
+        });
+        function backToMenu() {
+          paused = false;
+          phase = "menu";
+          document.getElementById("overlay-pause").classList.remove("show");
+          document.getElementById("overlay-end").classList.remove("show");
+          document.getElementById("overlay-start").classList.add("show");
+          incomingEl.classList.remove("show");
+          setMessage("Table Tennis", "First to 11, win by 2");
+        }
+        document.getElementById("btn-pause-menu").addEventListener("click", backToMenu);
+        document.getElementById("btn-end-menu").addEventListener("click", backToMenu);
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && (phase === "rally" || phase === "serve")) togglePause(true);
+        });
+
+        /* ================= Main loop ================= */
+        var last = performance.now();
+        function frame(now) {
+          requestAnimationFrame(frame); // queue first so one bad frame can't stop the game
+          var dt = Math.min(0.033, (now - last) / 1000);
+          last = now;
+          if (!paused) update(dt);
+          draw();
+        }
+        setMode("cpu");
+        setSpinUI(1, "flat");
+        setSpinUI(2, "flat");
+        resize();
+        // Re-measure once layout/fonts settle.
+        setTimeout(resize, 60);
+        updateScoreboard();
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
