@@ -60,7 +60,7 @@
       header {
         display: flex; align-items: stretch; gap: 0.5rem;
         padding: 0.5rem 0.6rem 0.4rem;
-        max-width: 1100px; width: 100%; margin: 0 auto;
+        max-width: 1600px; width: 100%; margin: 0 auto;
       }
       .score {
         background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
@@ -93,14 +93,14 @@
       }
 
       /* ---------- Court ---------- */
-      #court-wrap { flex: 1; position: relative; min-height: 0; max-width: 1100px; width: 100%; margin: 0 auto; padding: 0 0.6rem; }
+      #court-wrap { flex: 1; position: relative; min-height: 0; max-width: 1600px; width: 100%; margin: 0 auto; padding: 0 0.6rem; }
       #court {
         width: 100%; height: 100%; display: block; border-radius: 18px;
         touch-action: none; cursor: none;
         box-shadow: 0 10px 30px rgba(10, 25, 60, 0.35);
       }
       #incoming {
-        position: absolute; top: 0.6rem; left: 50%; transform: translateX(-50%);
+        position: absolute; top: 0.6rem; left: 0.6rem;
         background: rgba(8, 16, 34, 0.82); color: #fff; border-radius: 999px;
         padding: 0.3rem 0.9rem; font-weight: 600; font-size: 0.95rem;
         display: none; align-items: center; gap: 0.45rem; pointer-events: none;
@@ -109,45 +109,13 @@
       #incoming.show { display: inline-flex; }
       #incoming .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #fff; }
 
-      /* ---------- Spin bars ---------- */
-      #spin-area {
-        max-width: 1100px; width: 100%; margin: 0 auto;
-        padding: 0.45rem 0.6rem 0.5rem;
-        display: flex; flex-direction: column; gap: 0.4rem;
-      }
-      .spin-row { display: flex; align-items: center; gap: 0.45rem; }
-      #spinbar-p2 { display: none; }
-      body[data-mode="2p"] #spinbar-p2 { display: flex; }
-      body[data-mode="2p"] .spin-btn { height: 2.7rem; }
-      .spin-row .label { font-weight: 700; font-size: 0.9rem; white-space: nowrap; min-width: 4.6rem; }
-      .spin-row .label small { display: block; font-weight: 500; color: var(--muted); font-size: 0.7rem; }
-      .spin-row .label.p1 { color: var(--you); }
-      .spin-row .label.p2 { color: var(--p2); }
+      /* ---------- Help line under the court (spin comes from flicking) ---------- */
       #controls-help {
+        max-width: 1600px; width: 100%; margin: 0 auto;
         text-align: center; color: var(--muted); font-weight: 500;
-        font-size: 0.8rem; line-height: 1.35; padding: 0 0.2rem;
+        font-size: 0.85rem; line-height: 1.35; padding: 0.45rem 0.8rem 0.55rem;
       }
       #controls-help b { color: var(--ink); }
-      .spin-btn {
-        flex: 1; border: 3px solid var(--line); background: var(--panel); color: var(--ink);
-        border-radius: 14px; padding: 0.3rem 0.1rem 0.35rem; height: 3.6rem;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
-        transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease;
-      }
-      .spin-btn .sym { font-size: 1.35rem; line-height: 1.05; font-weight: 700; }
-      .spin-btn .nm { font-size: 0.74rem; font-weight: 600; line-height: 1.1; white-space: nowrap; }
-      .spin-btn .key { font-size: 0.62rem; color: var(--muted); font-weight: 500; }
-      .spin-btn[data-spin="flat"] .sym { color: var(--flat); }
-      .spin-btn[data-spin="top"] .sym { color: var(--top); }
-      .spin-btn[data-spin="back"] .sym { color: var(--back); }
-      .spin-btn[data-spin="left"] .sym { color: var(--left); }
-      .spin-btn[data-spin="right"] .sym { color: var(--right); }
-      .spin-btn[aria-pressed="true"] { transform: translateY(-3px); }
-      .spin-btn[data-spin="flat"][aria-pressed="true"] { border-color: var(--flat); background: color-mix(in srgb, var(--flat) 16%, var(--panel)); }
-      .spin-btn[data-spin="top"][aria-pressed="true"] { border-color: var(--top); background: color-mix(in srgb, var(--top) 16%, var(--panel)); }
-      .spin-btn[data-spin="back"][aria-pressed="true"] { border-color: var(--back); background: color-mix(in srgb, var(--back) 16%, var(--panel)); }
-      .spin-btn[data-spin="left"][aria-pressed="true"] { border-color: var(--left); background: color-mix(in srgb, var(--left) 16%, var(--panel)); }
-      .spin-btn[data-spin="right"][aria-pressed="true"] { border-color: var(--right); background: color-mix(in srgb, var(--right) 16%, var(--panel)); }
 
       /* ---------- Overlays ---------- */
       .overlay {
@@ -198,20 +166,14 @@
         .card { padding: 1rem 1.1rem 1.1rem; }
         .card h1 { font-size: 1.6rem; }
         .card p { font-size: 0.92rem; }
-        .legend { display: none; } /* spin names are on the buttons; keep mode picker reachable */
+        .legend { display: none; } /* keep mode picker reachable on small screens */
         .controls-box { font-size: 0.88rem; padding: 0.5rem 0.7rem; }
         .controls-box p { font-size: 0.88rem; }
         .big-btn { padding: 0.7rem; font-size: 1.12rem; min-height: 3rem; }
         .score { min-width: 4.1rem; padding: 0.1rem 0.5rem 0.2rem; }
         .score .num { font-size: 1.55rem; }
-        .spin-row .label { display: none; }
-        #controls-help { font-size: 0.72rem; }
-        .spin-btn .key { display: none; }
-        .spin-btn { height: 3.3rem; }
+        #controls-help { font-size: 0.74rem; padding: 0.35rem 0.5rem 0.45rem; }
         header { gap: 0.35rem; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .spin-btn { transition: none; }
       }
     </style>
   </head>
@@ -248,31 +210,13 @@
       <div id="incoming"><span class="dot"></span><span id="incoming-text"></span></div>
     </div>
 
-    <div id="spin-area">
-      <div class="spin-row" id="spinbar" role="group" aria-label="Player 1 spin">
-        <div class="label p1"><span id="spin-label-p1">Your spin</span><small>flick racket, or pick</small></div>
-        <button class="spin-btn" data-player="1" data-spin="flat" aria-pressed="true"><span class="sym">—</span><span class="nm">Flat</span><span class="key">key 1</span></button>
-        <button class="spin-btn" data-player="1" data-spin="top" aria-pressed="false"><span class="sym">↻</span><span class="nm">Topspin</span><span class="key">key 2</span></button>
-        <button class="spin-btn" data-player="1" data-spin="back" aria-pressed="false"><span class="sym">↺</span><span class="nm">Backspin</span><span class="key">key 3</span></button>
-        <button class="spin-btn" data-player="1" data-spin="left" aria-pressed="false"><span class="sym">◀</span><span class="nm">Curve left</span><span class="key">key 4</span></button>
-        <button class="spin-btn" data-player="1" data-spin="right" aria-pressed="false"><span class="sym">▶</span><span class="nm">Curve right</span><span class="key">key 5</span></button>
-      </div>
-      <div class="spin-row" id="spinbar-p2" role="group" aria-label="Player 2 spin">
-        <div class="label p2">P2 spin<small>flick racket, or pick</small></div>
-        <button class="spin-btn" data-player="2" data-spin="flat" aria-pressed="true"><span class="sym">—</span><span class="nm">Flat</span><span class="key">key Z</span></button>
-        <button class="spin-btn" data-player="2" data-spin="top" aria-pressed="false"><span class="sym">↻</span><span class="nm">Topspin</span><span class="key">key X</span></button>
-        <button class="spin-btn" data-player="2" data-spin="back" aria-pressed="false"><span class="sym">↺</span><span class="nm">Backspin</span><span class="key">key C</span></button>
-        <button class="spin-btn" data-player="2" data-spin="left" aria-pressed="false"><span class="sym">◀</span><span class="nm">Curve left</span><span class="key">key V</span></button>
-        <button class="spin-btn" data-player="2" data-spin="right" aria-pressed="false"><span class="sym">▶</span><span class="nm">Curve right</span><span class="key">key B</span></button>
-      </div>
-      <div id="controls-help"></div>
-    </div>
+    <div id="controls-help"></div>
 
     <div class="overlay show" id="overlay-start">
       <div class="card">
         <h1>Table Tennis <span class="ball-dot">●</span></h1>
         <p class="how">Hit the ball back over the net — first to <b>11 points</b> (win by 2) wins. The ring shows where the ball is heading.</p>
-        <p class="how"><b>Spin comes from your racket!</b> Flick it while you hit: <b>↑ up</b> = topspin, <b>↓ down</b> = backspin, <b>← / → sideways</b> = curve, hold still = flat. Or pick a spin button / key and it will be used on your next hit.</p>
+        <p class="how"><b>Spin comes from your racket!</b> Flick it while you hit: <b>↑ up</b> = topspin, <b>↓ down</b> = backspin, <b>← / → sideways</b> = curve, hold still = flat. <b>Flick faster = faster ball + more particles</b> — and it still lands on the table. Flick slow for a soft shot.</p>
         <ul class="legend">
           <li><span class="sym" style="color:var(--top)">↻</span><span><b>Topspin</b> — dives down fast and kicks forward off the bounce. Hard to return!</span></li>
           <li><span class="sym" style="color:var(--back)">↺</span><span><b>Backspin</b> — floats through the air and bounces slow and high.</span></li>
@@ -280,8 +224,8 @@
           <li><span class="sym" style="color:var(--flat)">—</span><span><b>Flat</b> — straight and simple.</span></li>
         </ul>
         <div class="controls-box">
-          <p><span class="p1-name">Player 1 (red, near)</span> — move with the <b>mouse</b> (or finger). Spin keys <kbd>1</kbd>–<kbd>5</kbd>. Serve: <b>click</b> the court or <kbd>Space</kbd>.</p>
-          <p><span class="p2-name">Player 2 (blue, far)</span> — move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Spin keys <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>B</kbd>. Serve: <kbd>Enter</kbd> or <kbd>F</kbd>.</p>
+          <p><span class="p1-name">Player 1 (red, near)</span> — move with the <b>mouse</b> (or finger). Flick the racket to spin. Serve: <b>click</b> the court or <kbd>Space</kbd>.</p>
+          <p><span class="p2-name">Player 2 (blue, far)</span> — move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — flick with WASD to spin. Serve: <kbd>Enter</kbd> or <kbd>F</kbd>.</p>
         </div>
         <button class="big-btn" id="btn-play-1p">▶&nbsp; 1 Player vs CPU</button>
         <button class="big-btn mode2" id="btn-play-2p">👥&nbsp; 2 Players — same keyboard</button>
@@ -353,7 +297,6 @@
         var whoYou = document.getElementById("who-you");
         var whoCpu = document.getElementById("who-cpu");
         var helpEl = document.getElementById("controls-help");
-        var spinLabelP1 = document.getElementById("spin-label-p1");
 
         /* ================= State ================= */
         var phase = "menu"; // menu | serve | rally | point | over
@@ -376,6 +319,7 @@
         var trail = [];
         var floaters = [];          // {x,y,z,text,color,t}
         var rings = [];             // bounce rings {x,z,t,color}
+        var particles = [];         // burst particles {x,y,z,vx,vy,vz,t,life,size,color}
 
         var paddle = { x: 0, y: 0.38 };       // player 1, world x/y at PLAYER_Z
         var cpuPaddle = { x: 0, y: 0.38 };    // CPU, or player 2 in 2-player mode
@@ -400,27 +344,52 @@
           document.body.setAttribute("data-mode", m);
           whoYou.textContent = is2P() ? "PLAYER 1" : "YOU";
           whoCpu.textContent = is2P() ? "PLAYER 2" : "CPU";
-          spinLabelP1.textContent = is2P() ? "P1 spin" : "Your spin";
           helpEl.innerHTML = is2P()
-            ? "<b>Player 1</b> mouse + keys 1–5, serve Click/Space &nbsp;·&nbsp; <b>Player 2</b> WASD + keys Z X C V B, serve Enter/F<br>" +
-              "Flick your racket while hitting: ↑ topspin · ↓ backspin · ←/→ curve · still = flat"
+            ? "<b>Player 1</b> mouse, serve Click/Space &nbsp;·&nbsp; <b>Player 2</b> WASD, serve Enter/F<br>" +
+              "Flick while hitting: ↑ topspin · ↓ backspin · ←/→ curve · still = flat — <b>flick faster = faster ball + more particles!</b>"
             : "<b>Move</b> mouse/finger or arrow keys &nbsp;·&nbsp; serve: click or Space<br>" +
-              "Flick your racket while hitting: ↑ topspin · ↓ backspin · ←/→ curve · still = flat (buttons/1–5 pick a spin instead)";
+              "Flick while hitting: ↑ topspin · ↓ backspin · ←/→ curve · still = flat — <b>flick faster = faster ball + more particles!</b>";
           resize();
         }
         // Spin for a human hit: a picked spin (button/key) wins once; otherwise the
         // racket's movement at contact decides — up topspin, down backspin,
         // sideways curve, barely moving flat.
+        // Flick speed = intensity: faster racket -> more power (faster ball,
+        // bigger particle burst). Direction of the flick picks the spin.
         function resolveSpin(who) {
-          if (spinOverride[who]) {
-            spinOverride[who] = false;
-            return { spin: who === "you" ? mySpin : p2Spin, how: "picked" };
-          }
           var v = who === "you" ? paddleVel : farVel;
           var ax = Math.abs(v.x), ay = Math.abs(v.y);
-          if (Math.max(ax, ay) < 0.65) return { spin: "flat", how: "still" };
-          if (ay >= ax) return v.y > 0 ? { spin: "top", how: "↑" } : { spin: "back", how: "↓" };
-          return v.x < 0 ? { spin: "left", how: "←" } : { spin: "right", how: "→" };
+          var speed = Math.sqrt(v.x * v.x + v.y * v.y);
+          var power = clamp((speed - 0.55) / 3.4, 0, 1);
+          if (spinOverride[who]) {
+            spinOverride[who] = false;
+            return { spin: who === "you" ? mySpin : p2Spin, how: "picked", power: power, speed: speed };
+          }
+          if (Math.max(ax, ay) < 0.65) return { spin: "flat", how: "still", power: power, speed: speed };
+          if (ay >= ax) return { spin: v.y > 0 ? "top" : "back", how: v.y > 0 ? "↑" : "↓", power: power, speed: speed };
+          return { spin: v.x < 0 ? "left" : "right", how: v.x < 0 ? "←" : "→", power: power, speed: speed };
+        }
+        function powerWord(res) {
+          return res.power >= 0.7 ? " POWER!" : res.power >= 0.4 ? " fast!" : "";
+        }
+        // Particle burst. Count and size scale with flick power, so a fast
+        // flick explodes with particles and a gentle one barely puffs.
+        function spawnParticles(x, y, z, color, count, power) {
+          var palette = [color, "#ffd60a", "#ffffff", "#ff8c1a", color];
+          for (var i = 0; i < count; i++) {
+            var a = Math.random() * Math.PI * 2;
+            var sp = (0.35 + Math.random() * 0.9) * (0.55 + power * 1.7);
+            particles.push({
+              x: x, y: y, z: z,
+              vx: Math.cos(a) * sp,
+              vy: Math.abs(Math.sin(a)) * sp * 0.9 + 0.25 + power * 0.5,
+              vz: (Math.random() - 0.5) * sp * 1.1,
+              t: 0, life: 0.4 + Math.random() * (0.35 + power * 0.45),
+              size: (0.011 + Math.random() * 0.02) * (0.75 + power * 0.9),
+              color: palette[i % palette.length]
+            });
+          }
+          if (particles.length > 450) particles.splice(0, particles.length - 450);
         }
         function spinLabel(res) {
           var s = SPINS[res.spin];
@@ -481,14 +450,46 @@
           }
           return v;
         }
-        function launch(fromX, fromY, fromZ, tx, tz, spin, T) {
+        function launch(fromX, fromY, fromZ, tx, tz, spin, T, power) {
           var v = solveShot(fromX, fromY, fromZ, tx, tz, spin, T);
           ball.x = fromX; ball.y = fromY; ball.z = fromZ;
           ball.vx = v.x; ball.vy = v.y; ball.vz = v.z;
           ball.spin = spin;
+          ball.power = power || 0;
           bouncedTarget = false;
           deadBall = false;
           trail.length = 0;
+        }
+        // Human shots ALWAYS land in bounds, no matter how fast the flick:
+        // the landing spot is clamped inside the table, then the flight is
+        // simulated — if it would clip the net or bounce out, the arc is
+        // raised (slightly longer flight) until it clears and lands in.
+        // Flick power still makes the ball much faster; it just can't
+        // send it out of bounds.
+        function safeLaunch(fromX, fromY, fromZ, tx, tz, spin, T, power) {
+          tx = clamp(tx, -0.60, 0.60);
+          var dir = tz < 0 ? -1 : 1;
+          tz = dir * clamp(Math.abs(tz), 0.30, 1.16);
+          for (var attempt = 0; attempt < 16; attempt++) {
+            var v = solveShot(fromX, fromY, fromZ, tx, tz, spin, T);
+            var b = { x: fromX, y: fromY, z: fromZ, vx: v.x, vy: v.y, vz: v.z };
+            var dt = 1 / 480, ok = true, crossedNet = false;
+            for (var t = 0; t < T + 0.25; t += dt) {
+              var pz = b.z, py = b.y;
+              stepBall(b, spin, dt);
+              if (!crossedNet && pz !== 0 && Math.sign(pz) !== Math.sign(b.z)) {
+                crossedNet = true;
+                if (b.y < NET_H + 0.04) { ok = false; break; }
+              }
+              if (py > 0 && b.y <= 0 && b.vy < 0) {
+                if (Math.sign(b.z) !== dir || Math.abs(b.x) > TABLE_W - 0.03 || Math.abs(b.z) > TABLE_L - 0.05) ok = false;
+                break;
+              }
+            }
+            if (ok && crossedNet) break;
+            T *= 1.09; // more arc so it clears the net and drops in
+          }
+          launch(fromX, fromY, fromZ, tx, tz, spin, T, power);
         }
         // Predict where the ball crosses a z-plane (with table bounce), or null.
         function predictPlane(planeZ) {
@@ -584,27 +585,32 @@
             setSpinUI(1, res.spin);
             var s = SPINS[res.spin];
             var tx = clamp(paddle.x * 0.8, -0.55, 0.55);
-            launch(paddle.x, Math.max(paddle.y, 0.22), PLAYER_Z, tx, -s.depth, res.spin, s.T * 1.05);
+            safeLaunch(paddle.x, Math.max(paddle.y, 0.22), PLAYER_Z, tx, -s.depth, res.spin,
+              s.T * 1.05 * (1.10 - res.power * 0.35), res.power);
             lastHitter = "you";
             if (!is2P()) planCpuError();
             sfx("hit");
-            addFloater(ball.x, ball.y + 0.15, ball.z, spinLabel(res) + " serve!", s.color);
+            spawnParticles(ball.x, ball.y, ball.z, s.color, Math.round(5 + res.power * 50), res.power);
+            addFloater(ball.x, ball.y + 0.15, ball.z, spinLabel(res) + powerWord(res) + " serve!", s.color);
           } else if (is2P()) {
             var res2 = resolveSpin("cpu");
             setSpinUI(2, res2.spin);
             var s2 = SPINS[res2.spin];
             var tx2 = clamp(cpuPaddle.x * 0.8, -0.55, 0.55);
-            launch(cpuPaddle.x, Math.max(cpuPaddle.y, 0.22), CPU_Z, tx2, s2.depth, res2.spin, s2.T * 1.05);
+            safeLaunch(cpuPaddle.x, Math.max(cpuPaddle.y, 0.22), CPU_Z, tx2, s2.depth, res2.spin,
+              s2.T * 1.05 * (1.10 - res2.power * 0.35), res2.power);
             lastHitter = "cpu";
             sfx("cpuHit");
-            addFloater(ball.x, ball.y + 0.15, ball.z, spinLabel(res2) + " serve!", s2.color);
+            spawnParticles(ball.x, ball.y, ball.z, s2.color, Math.round(5 + res2.power * 50), res2.power);
+            addFloater(ball.x, ball.y + 0.15, ball.z, spinLabel(res2) + powerWord(res2) + " serve!", s2.color);
           } else {
             var spin = pickCpuSpin();
             var cs = SPINS[spin];
             var ctx2 = clamp(rand(-0.5, 0.5), -0.55, 0.55);
-            launch(cpuPaddle.x + 0.14, 0.42, CPU_Z, ctx2, cs.depth, spin, cs.T * 1.05);
+            launch(cpuPaddle.x + 0.14, 0.42, CPU_Z, ctx2, cs.depth, spin, cs.T * 1.05, 0.3);
             lastHitter = "cpu";
             sfx("cpuHit");
+            spawnParticles(ball.x, ball.y, ball.z, cs.color, 10, 0.3);
           }
           phase = "rally";
           setMessage("", rallyText());
@@ -635,19 +641,23 @@
           var quality = clamp(1 - dist / 0.38, 0, 1);
           var tx = clamp(ball.x * 0.3 + paddle.x * 0.7, -0.58, 0.58);
           var tz = -clamp(s.depth + (paddle.y - 0.35) * 0.3, 0.45, 1.14);
-          if (quality < 0.3) { // edge of the paddle — shaky shot, but kept in the arena
-            tx = clamp(tx + rand(-0.13, 0.13), -0.66, 0.66);
-            tz += rand(-0.1, 0.14);
+          if (quality < 0.3) { // edge of the paddle — wobbly aim, still in bounds
+            tx = clamp(tx + rand(-0.1, 0.1), -0.60, 0.60);
+            tz = -clamp(Math.abs(tz) + rand(-0.08, 0.08), 0.38, 1.16);
           }
-          var T = s.T * (1.08 - quality * 0.14);
-          launch(ball.x, Math.max(ball.y, 0.12), PLAYER_Z, tx, tz, res.spin, T);
+          // Flick faster = ball shoots out faster (shorter flight time).
+          // safeLaunch keeps the landing spot on the table either way.
+          var T = s.T * (1.08 - quality * 0.14) * (1.14 - res.power * 0.42);
+          safeLaunch(ball.x, Math.max(ball.y, 0.12), PLAYER_Z, tx, tz, res.spin, T, res.power);
           lastHitter = "you";
           rally++;
           bestRally = Math.max(bestRally, rally);
           if (!is2P()) planCpuError();
           sfx("hit");
-          addFloater(ball.x, ball.y + 0.16, ball.z, spinLabel(res) + "!", s.color);
-          setMessage("", rallyText() + "  ·  " + nameOf("you") + ": " + spinLabel(res));
+          spawnParticles(ball.x, ball.y, ball.z, s.color, Math.round(5 + res.power * 55), res.power);
+          addFloater(ball.x, ball.y + 0.16, ball.z, spinLabel(res) + powerWord(res) + "!", s.color);
+          setMessage("", rallyText() + "  ·  " + nameOf("you") + ": " + spinLabel(res) +
+            "  ·  flick power " + Math.round(res.power * 100) + "%");
           showIncoming();
         }
         function cpuHit() {
@@ -661,16 +671,19 @@
             var tx2 = clamp(ball.x * 0.3 + cpuPaddle.x * 0.7, -0.58, 0.58);
             var tz2 = clamp(s2.depth + (cpuPaddle.y - 0.35) * 0.3, 0.45, 1.14);
             if (quality < 0.3) {
-              tx2 = clamp(tx2 + rand(-0.13, 0.13), -0.66, 0.66);
-              tz2 += rand(-0.1, 0.14);
+              tx2 = clamp(tx2 + rand(-0.1, 0.1), -0.60, 0.60);
+              tz2 = clamp(tz2 + rand(-0.08, 0.08), 0.38, 1.16);
             }
-            launch(ball.x, Math.max(ball.y, 0.12), CPU_Z, tx2, tz2, res.spin, s2.T * (1.08 - quality * 0.14));
+            safeLaunch(ball.x, Math.max(ball.y, 0.12), CPU_Z, tx2, tz2, res.spin,
+              s2.T * (1.08 - quality * 0.14) * (1.14 - res.power * 0.42), res.power);
             lastHitter = "cpu";
             rally++;
             bestRally = Math.max(bestRally, rally);
             sfx("cpuHit");
-            addFloater(ball.x, ball.y + 0.16, ball.z, spinLabel(res) + "!", s2.color);
-            setMessage("", rallyText() + "  ·  Player 2: " + spinLabel(res));
+            spawnParticles(ball.x, ball.y, ball.z, s2.color, Math.round(5 + res.power * 55), res.power);
+            addFloater(ball.x, ball.y + 0.16, ball.z, spinLabel(res) + powerWord(res) + "!", s2.color);
+            setMessage("", rallyText() + "  ·  Player 2: " + spinLabel(res) +
+              "  ·  flick power " + Math.round(res.power * 100) + "%");
             showIncoming();
             return;
           }
@@ -681,11 +694,12 @@
           var tx = clamp(-paddle.x * 0.7 * d.aim + rand(-0.26, 0.26), -0.58, 0.58);
           var tz = clamp(s.depth + rand(-0.08, 0.1), 0.45, 1.14);
           if (difficulty === "easy" && Math.random() < 0.12) tx += rand(-0.3, 0.3); // sometimes misses the table
-          launch(ball.x, Math.max(ball.y, 0.12), CPU_Z, tx, tz, spin, s.T * rand(0.98, 1.1));
+          launch(ball.x, Math.max(ball.y, 0.12), CPU_Z, tx, tz, spin, s.T * rand(0.98, 1.1), 0.35);
           lastHitter = "cpu";
           rally++;
           bestRally = Math.max(bestRally, rally);
           sfx("cpuHit");
+          spawnParticles(ball.x, ball.y, ball.z, s.color, 12, 0.35);
           addFloater(ball.x, ball.y + 0.16, ball.z, s.sym + " " + s.name, s.color);
           setMessage("", rallyText());
           showIncoming();
@@ -696,6 +710,9 @@
           phase = "point";
           pointTimer = 1.5;
           score[winner]++;
+          spawnParticles(ball.x, Math.max(ball.y, 0.15), ball.z,
+            winner === "you" ? "#ff4fa3" : "#29c7ff", 46, 0.85);
+          trail.length = 0; // don't leave a frozen trail hanging after the point
           bestRally = Math.max(bestRally, rally);
           if (is2P()) { setMessage("Point to " + nameOf(winner) + "! 🎉", reason); sfx("point"); }
           else if (winner === "you") { setMessage("Point to you! 🎉", reason); sfx("point"); }
@@ -777,9 +794,10 @@
               ball.x = cpuPaddle.x + 0.14; ball.y = 0.42 + Math.sin(serveTimer * 9) * 0.03; ball.z = CPU_Z;
               if (serveTimer <= 0) doServe();
             }
+            updateFx(dt);
             return;
           }
-          if (phase === "menu" || phase === "over") return;
+          if (phase === "menu" || phase === "over") { updateFx(dt); return; }
 
           if (phase === "point") {
             pointTimer -= dt;
@@ -790,8 +808,8 @@
             ball.vx = ball.vx * damp - ball.x * 1.6 * dt;
             ball.vz = ball.vz * damp - ball.z * 1.6 * dt;
             ball.x = clamp(ball.x, -0.92, 0.92);
-            ball.z = clamp(ball.z, -1.98, 1.98);
-            var floorY = ball.z > 0.6 || (Math.abs(ball.z) <= 1.75 && Math.abs(ball.x) <= 0.95) ? 0 : -0.4;
+            ball.z = clamp(ball.z, -1.72, 1.72);
+            var floorY = ball.z > 0.6 || (Math.abs(ball.z) <= 1.75 && Math.abs(ball.x) <= 0.95) ? 0.04 : -0.25;
             if (ball.y < floorY) {
               ball.y = floorY;
               ball.vy = Math.abs(ball.vy) * 0.42;
@@ -833,6 +851,8 @@
               var onPlayerSide = ball.z > 0;
               var receiverSide = lastHitter === "you" ? !onPlayerSide : onPlayerSide;
               rings.push({ x: ball.x, z: ball.z, t: 0, color: s.color });
+              spawnParticles(ball.x, 0.03, ball.z, s.color,
+                Math.round(3 + (ball.power || 0) * 24), ball.power || 0);
               sfx("bounce");
               if (!deadBall) {
                 if (receiverSide && bouncedTarget) {
@@ -900,7 +920,7 @@
 
           // Trail
           trail.push({ x: ball.x, y: ball.y, z: ball.z });
-          if (trail.length > 20) trail.shift();
+          if (trail.length > 26) trail.shift();
 
           if (!is2P()) updateCpu(dt);
           updateFx(dt);
@@ -927,6 +947,18 @@
           }
         }
         function updateFx(dt) {
+          for (var k = particles.length - 1; k >= 0; k--) {
+            var pt = particles[k];
+            pt.t += dt;
+            if (pt.t > pt.life) { particles.splice(k, 1); continue; }
+            pt.vy -= 2.6 * dt;
+            var drag = Math.max(0, 1 - 2.2 * dt);
+            pt.vx *= drag; pt.vz *= drag;
+            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.z += pt.vz * dt;
+            if (pt.y < 0.01 && Math.abs(pt.z) <= TABLE_L && Math.abs(pt.x) <= TABLE_W) {
+              pt.y = 0.01; pt.vy = Math.abs(pt.vy) * 0.4;
+            }
+          }
           for (var i = floaters.length - 1; i >= 0; i--) {
             floaters[i].t += dt;
             floaters[i].y += dt * 0.25;
@@ -950,21 +982,25 @@
         window.addEventListener("resize", resize);
 
         function view() {
-          // Pulled-back camera: a big arena around the table, so wide shots,
-          // both paddles, and the ball stay on screen through the whole point.
+          // Zoomed-in camera: the table fills most of the screen instead of
+          // sitting small in a sea of empty background. A vertical stretch
+          // makes the table longer on screen; the near edge sits low and
+          // the far end high, with room above for high far balls/paddles
+          // and below for low near balls, so the whole rally stays visible.
           var portrait = W / H < 0.85;
-          var scale = portrait ? W * 1.34 : Math.min(H * 2.0, W * 1.24);
-          var nearEdge = portrait ? 0.76 : 0.72;
+          var scale = portrait ? W * 1.30 : Math.min(H * 2.25, W * 1.30);
+          var stretch = clamp((2.4 * H) / scale, 1.12, 3.1);
           return {
             scale: scale,
+            stretch: stretch,
             cx: W / 2,
-            cy: H * nearEdge - (CAM_Y * scale) / (CAM_Z - TABLE_L)
+            cy: H * 0.875 - (CAM_Y * scale * stretch) / (CAM_Z - TABLE_L)
           };
         }
         function proj(x, y, z) {
           var v = view();
           var s = v.scale / (CAM_Z - z);
-          return { x: v.cx + x * s, y: v.cy - (y - CAM_Y) * s, s: s };
+          return { x: v.cx + x * s, y: v.cy - (y - CAM_Y) * s * v.stretch, s: s };
         }
         function poly(points, fill) {
           ctx.beginPath();
@@ -1011,59 +1047,107 @@
           return p;
         }
 
+        function drawParticles() {
+          for (var i = 0; i < particles.length; i++) {
+            var pt = particles[i];
+            if (pt.z > CAM_Z - 0.35) continue;
+            var pp = proj(pt.x, pt.y, pt.z);
+            var pr = Math.max(2, pt.size * pp.s);
+            ctx.globalAlpha = clamp(1 - pt.t / pt.life, 0, 1);
+            ctx.beginPath();
+            ctx.arc(pp.x, pp.y, pr, 0, Math.PI * 2);
+            ctx.fillStyle = pt.color;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(pp.x - pr * 0.3, pp.y - pr * 0.3, pr * 0.38, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255,0.85)";
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
         function drawBall() {
           if (ball.z > CAM_Z - 0.35) return; // behind the camera
           var s = SPINS[ball.spin];
-          // trail
+          var trailColor = ball.spin === "flat" ? "#ffcf3f" : s.color;
+          // Thick, bright trail so fast balls are easy to follow.
           for (var i = 0; i < trail.length; i++) {
             if (trail[i].z > CAM_Z - 0.35) continue;
             var tp = proj(trail[i].x, trail[i].y, trail[i].z);
             var f = i / trail.length;
+            var tr = Math.max(2.5, BALL_R * 1.05 * tp.s * f);
             ctx.beginPath();
-            ctx.arc(tp.x, tp.y, Math.max(1, BALL_R * tp.s * f * 0.85), 0, Math.PI * 2);
-            ctx.fillStyle = s.color;
-            ctx.globalAlpha = f * 0.4;
+            ctx.arc(tp.x, tp.y, tr, 0, Math.PI * 2);
+            ctx.fillStyle = trailColor;
+            ctx.globalAlpha = f * 0.55;
             ctx.fill();
+            ctx.globalAlpha = f * 0.5;
+            ctx.strokeStyle = "rgba(20,10,0,0.8)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
           }
           ctx.globalAlpha = 1;
           var p = proj(ball.x, ball.y, ball.z);
-          var r = Math.max(3, BALL_R * p.s);
-          var grad = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.15, p.x, p.y, r);
-          grad.addColorStop(0, "#ffd9a0");
-          grad.addColorStop(0.55, "#ff8c1a");
-          grad.addColorStop(1, "#e56a00");
+          // Big minimum size: clearly visible even at the far end.
+          var r = clamp(BALL_R * 1.9 * p.s, 11, 44);
+          // Glow halo behind the ball.
+          var halo = ctx.createRadialGradient(p.x, p.y, r * 0.4, p.x, p.y, r * 2.3);
+          halo.addColorStop(0, "rgba(255,214,10,0.55)");
+          halo.addColorStop(1, "rgba(255,214,10,0)");
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r * 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = halo;
+          ctx.fill();
+          // Bright yellow-orange body.
+          var grad = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.12, p.x, p.y, r);
+          grad.addColorStop(0, "#fff7cc");
+          grad.addColorStop(0.45, "#ffd60a");
+          grad.addColorStop(1, "#ff8c1a");
           ctx.beginPath();
           ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
           ctx.fillStyle = grad;
           ctx.fill();
-          // spin stripes so the rotation is visible
+          // Spin stripes so the rotation is visible.
           ctx.save();
           ctx.beginPath();
           ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
           ctx.clip();
-          ctx.strokeStyle = "rgba(120,45,0,0.55)";
-          ctx.lineWidth = Math.max(1, r * 0.16);
+          ctx.strokeStyle = "rgba(140,50,0,0.6)";
+          ctx.lineWidth = Math.max(1.5, r * 0.18);
           var off = Math.sin(ball.angle) * r;
+          ctx.beginPath();
           if (ball.spin === "left" || ball.spin === "right") {
-            ctx.beginPath();
             ctx.ellipse(p.x + off * 0.8, p.y, r * 0.55, r * 1.05, 0, 0, Math.PI * 2);
-            ctx.stroke();
           } else {
-            ctx.beginPath();
             ctx.ellipse(p.x, p.y + off * 0.8, r * 1.05, r * 0.55, 0, 0, Math.PI * 2);
-            ctx.stroke();
           }
+          ctx.stroke();
           ctx.restore();
-          // spin arrow badge when ball is in flight
+          // Thick dark outline + white ring: pops against table, net, paddles.
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r + Math.max(1.5, r * 0.1), 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,255,255,0.9)";
+          ctx.lineWidth = Math.max(1.5, r * 0.12);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.strokeStyle = "#1c1000";
+          ctx.lineWidth = Math.max(2.5, r * 0.18);
+          ctx.stroke();
+          // White highlight.
+          ctx.beginPath();
+          ctx.arc(p.x - r * 0.36, p.y - r * 0.42, r * 0.22, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.95)";
+          ctx.fill();
+          // Spin arrow badge when ball is in flight.
           if (phase === "rally" && ball.spin !== "flat") {
-            ctx.font = "700 " + Math.max(13, r * 1.15) + "px Fredoka, sans-serif";
+            ctx.font = "700 " + Math.max(15, r * 1.2) + "px Fredoka, sans-serif";
             ctx.textAlign = "center";
             ctx.fillStyle = s.color;
-            ctx.strokeStyle = "rgba(8,16,34,0.75)";
-            ctx.lineWidth = 3;
-            var label = s.sym;
-            ctx.strokeText(label, p.x + r * 1.5, p.y - r * 0.9);
-            ctx.fillText(label, p.x + r * 1.5, p.y - r * 0.9);
+            ctx.strokeStyle = "rgba(8,16,34,0.85)";
+            ctx.lineWidth = 4;
+            ctx.strokeText(s.sym, p.x + r * 1.6, p.y - r * 0.9);
+            ctx.fillText(s.sym, p.x + r * 1.6, p.y - r * 0.9);
           }
         }
 
@@ -1183,11 +1267,16 @@
           if ((phase === "rally" || phase === "point" || phase === "serve") && ball.z < CAM_Z - 0.35) {
             var onTable = Math.abs(ball.x) <= TABLE_W && Math.abs(ball.z) <= TABLE_L;
             var sh = proj(ball.x, onTable ? 0.004 : -0.75, ball.z);
-            var shR = Math.abs(BALL_R * sh.s) * (1 + Math.max(0, ball.y) * 0.5);
+            var shR = Math.max(8, Math.abs(BALL_R * 1.8 * sh.s)) * (1 + Math.max(0, ball.y) * 0.45);
             ctx.beginPath();
-            ctx.ellipse(sh.x, sh.y, shR, shR * 0.34, 0, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(0,0,0," + clamp(0.42 - ball.y * 0.22, 0.1, 0.42) + ")";
+            ctx.ellipse(sh.x, sh.y, shR, shR * 0.36, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0,0,0," + clamp(0.58 - ball.y * 0.25, 0.22, 0.58) + ")";
             ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(sh.x, sh.y, shR, shR * 0.36, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255,214,10,0.65)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
           }
 
           // incoming target ring at the receiver's plane (both players in 2P)
@@ -1212,13 +1301,14 @@
           if (is2P()) drawPaddle(cpuPaddle.x, cpuPaddle.y, CPU_Z, "#1d6fe0", "#0f3f80", clamp(cpuPaddle.x * -0.12, -0.15, 0.15));
           else drawPaddle(cpuPaddle.x, cpuPaddle.y, CPU_Z, "#1b1e26", "#3a3f4d", clamp(cpuPaddle.x * -0.12, -0.15, 0.15));
 
-          // net + ball ordering by depth
-          if (ball.z < 0) { drawBall(); drawNet(); }
-          else { drawNet(); }
+          drawNet();
 
           // player paddle (foreground)
           drawPaddle(paddle.x, paddle.y, PLAYER_Z, "#d7263d", "#7d1222", clamp(paddle.x * 0.12, -0.15, 0.15));
-          if (ball.z >= 0) drawBall();
+
+          // Particles, then the ball LAST — nothing can hide the ball.
+          drawParticles();
+          drawBall();
 
           // floating spin labels
           floaters.forEach(function (fl2) {
@@ -1235,14 +1325,14 @@
           });
 
           if (phase === "serve" && server === "you") {
-            var sp = proj(paddle.x, paddle.y + 0.42, PLAYER_Z);
+            var sp = proj(paddle.x, paddle.y + 0.24, PLAYER_Z);
             ctx.font = "600 " + clamp(sp.s * 0.07, 14, 24) + "px Fredoka, sans-serif";
             ctx.textAlign = "center";
             ctx.fillStyle = "rgba(255,255,255,0.92)";
             ctx.fillText(is2P() ? "Player 1: click / Space to serve!" : "Tap to serve!", sp.x, sp.y);
           }
           if (phase === "serve" && server === "cpu" && is2P()) {
-            var sp2 = proj(cpuPaddle.x, cpuPaddle.y + 0.45, CPU_Z);
+            var sp2 = proj(cpuPaddle.x, cpuPaddle.y + 0.34, CPU_Z);
             ctx.font = "600 " + clamp(sp2.s * 0.09, 13, 22) + "px Fredoka, sans-serif";
             ctx.textAlign = "center";
             ctx.strokeStyle = "rgba(8,16,34,0.8)";
@@ -1261,7 +1351,7 @@
           var v = view();
           var s = v.scale / (CAM_Z - PLAYER_Z);
           paddle.x = clamp((mx - v.cx) / s, -PADDLE_X, PADDLE_X);
-          paddle.y = clamp(CAM_Y - (my - v.cy) / s, -0.05, 0.95);
+          paddle.y = clamp(CAM_Y - (my - v.cy) / (s * v.stretch), -0.05, 0.95);
           pointerSeen = true;
         }
         canvas.addEventListener("pointermove", pointerToPaddle);
@@ -1271,15 +1361,9 @@
           if (phase === "serve" && server === "you" && !paused) doServe();
         });
 
-        var spinBtns = Array.prototype.slice.call(document.querySelectorAll(".spin-btn"));
-        // Highlight a player's current spin (also used to show the spin a flick just made).
+        // Remember a player's current spin (shown by the on-screen spin label).
         function setSpinUI(player, spin) {
           if (player === 1) mySpin = spin; else p2Spin = spin;
-          spinBtns.forEach(function (b) {
-            if (Number(b.dataset.player) === player) {
-              b.setAttribute("aria-pressed", b.dataset.spin === spin ? "true" : "false");
-            }
-          });
         }
         // Picking a spin with a button/key arms it as an override for the next hit.
         function pickSpin(player, spin) {
@@ -1291,14 +1375,6 @@
               SPINS[spin].sym + " " + SPINS[spin].name + " for the next hit");
           }
         }
-        spinBtns.forEach(function (b) {
-          b.addEventListener("click", function () {
-            ensureAudio();
-            pickSpin(Number(b.dataset.player), b.dataset.spin);
-            b.blur();
-          });
-        });
-
         window.addEventListener("keydown", function (e) {
           var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
           keys[k] = true;
